@@ -1,0 +1,119 @@
+@keyframes colorVariationAnim {
+    0% {
+        color: #9c8aff;
+        border-color: #9c8aff;
+    }
+
+    50% {
+        color: #4727ff;
+        border-color: #4727ff;
+    }
+
+    100% {
+        color: #9c8aff;
+        border-color: #9c8aff;
+    }
+}
+
+.usernameDiv{
+    display: flex;
+    flex-direction: column;
+}
+
+.checkboxDiv {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.body{
+    /* padding-top: 10vh; */
+    width: 100vw;
+    height: 100vh;
+    background-color: #d6cffe;
+    display: flex;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+}
+
+.backBtn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    background-color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.backBtn:hover {
+    transition: all 0.2s;
+    background-color: #e7e7e7;
+}
+
+.content {
+    padding: 20px;
+    display: flex;
+    /* justify-content: center; */
+    align-items: center;
+    gap: 30px;
+    flex-direction: column;
+    width: auto;
+    min-height: 600px;
+    border-radius: 10px;
+    position: relative;
+    background-color: #fff;
+}
+
+.usernameInput{
+   width: 300px;
+   outline: none;
+   border-radius: 10px;
+   padding: 10px;
+   background-color: #e7e3fd;
+}
+
+.usernameInput:nth-child(2) {
+    margin-bottom: 10px;
+}
+
+.updateButton{
+    position: absolute;
+    bottom: 20px;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: #cfc7fd;
+    width: 50%;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.updateButton:hover {
+    transition: all 0.2s;
+    background-color: #b0a2fd;
+}
+
+.textLabel {
+    font-size: 14px;
+}
+
+.prevPfp {
+    border-radius: 50%;
+    border: 2px solid #fff
+}
+
+.imageBorder {
+    justify-self: center;
+    border-radius: 50%;
+    border: 4px solid;
+    animation: colorVariationAnim 4s infinite ease;
+    width: fit-content;
+}
+
+.devLabel {
+    color: #9c8aff;
+    animation: colorVariationAnim 4s infinite ease;
+    font-weight: bold;
+}

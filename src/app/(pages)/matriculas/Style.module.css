@@ -1,0 +1,265 @@
+/* * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+} */
+
+.body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 2rem;
+    color: #333;
+}
+
+.main {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;  
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 0.75rem;
+    padding-bottom: 6rem;
+    background-color: rgba(255, 255, 255);
+    border-radius: 16px;
+}
+
+.mainSection {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 2rem;
+    height: fit-content;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.mainSection:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(102, 126, 234, 0.3);
+}
+
+.mainSectionh2 {
+    color: #667eea;
+    font-size: 1.5rem;
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 10px;
+}
+
+.mainSectionP {
+    display: flex;
+    align-self: center;
+    justify-self: center;
+    color: #555;
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 0.65rem;
+    width: 48vw;
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 8px;
+    border-left: 3px solid #667eea;
+    transition: all 0.3s ease;
+}
+
+.mainSectionP:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateX(5px);
+}
+
+.mainSectionP:last-of-type {
+    margin-bottom: 0;
+}
+
+.mainSectionPStrong {
+    color: #ea6666;
+    font-weight: 600;
+}
+
+.virtuoso-container{
+
+    display: flex;
+    background: rgba(255, 255, 255, 0.95);
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+
+}
+
+.virtuoso-container::-webkit-scrollbar{
+    display: none;
+}
+
+.getCursos {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 50px;
+    background: #e1bdff;
+    color: #764ba2;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    /* box-shadow: 0 6px 25px rgba(102, 126, 234, 0.4); */
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.getCursos:hover {
+    transform: translateY(-3px);
+    /* box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6); */
+}
+
+.getCursos:active {
+    transform: translateY(-1px);
+}
+
+@media (max-width: 1024px) {
+    .body {
+        padding: 1.5rem;
+    }
+
+    .main {
+        gap: 1.25rem;
+        padding-bottom: 5rem;
+    }
+
+    .mainSection {
+        padding: 1.75rem;
+    }
+
+    .mainSectionH2 {
+        font-size: 1.35rem;
+    }
+
+    .getCursos {
+        padding: 0.9rem 1.75rem;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .body {
+        padding: 1rem;
+    }
+
+    .main {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        padding-bottom: 5rem;
+    }
+
+    .mainSection {
+        padding: 1.5rem;
+    }
+
+    .mainSectionH2 {
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .mainSectionP {
+        font-size: 0.95rem;
+        padding: 0.6rem;
+    }
+
+    .getCursos {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        left: 1.5rem;
+        padding: 0.85rem 1.5rem;
+        font-size: 0.95rem;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .body {
+        padding: 0.75rem;
+    }
+
+    .main {
+        gap: 0.85rem;
+        padding-bottom: 4.5rem;
+    }
+
+    .mainSection {
+        padding: 1.25rem;
+        border-radius: 12px;
+    }
+
+    .mainSectionH2 {
+        font-size: 1.15rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .mainSectionH2::before {
+        font-size: 1.5rem;
+    }
+
+    .mainSectionP {
+        font-size: 0.9rem;
+        padding: 0.55rem;
+        margin-bottom: 0.65rem;
+    }
+
+    .getCursos {
+        bottom: 1rem;
+        right: 1rem;
+        left: 1rem;
+        padding: 0.75rem 1.25rem;
+        font-size: 0.9rem;
+        border-radius: 40px;
+    }
+
+    .getCursos::after {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .mainSection {
+        padding: 1rem;
+    }
+
+    .mainSectionH2 {
+        font-size: 1.05rem;
+    }
+
+    .mainSectionP {
+        font-size: 0.85rem;
+        padding: 0.5rem;
+    }
+
+    .getCursos {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 896px) and (orientation: landscape) {
+    .main {
+        grid-template-columns: repeat(2, 1fr);
+        padding-bottom: 4rem;
+    }
+
+    .getCursos {
+        bottom: 1rem;
+        right: 1rem;
+        left: auto;
+    }
+}
