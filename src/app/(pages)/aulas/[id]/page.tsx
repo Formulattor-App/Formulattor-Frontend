@@ -30,6 +30,7 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -56,7 +57,7 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, retry]);
 
   const getQuestion = async () => {
     try {
@@ -81,7 +82,15 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
   if (error)
     return (
       <AppShell>
-        <Error code={error.code} message={error.message} />
+        <Error
+          code={error.code}
+          message={error.message}
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setRetry((r) => r + 1);
+          }}
+        />
       </AppShell>
     );
 

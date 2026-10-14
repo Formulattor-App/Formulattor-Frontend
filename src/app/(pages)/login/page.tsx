@@ -108,14 +108,11 @@ function LoginForm() {
   if (errorCaught.caught) {
     return (
       <div className={styles.body}>
-        <Error code={errorCaught.code} message={errorCaught.message} />
-        <button
-          className={styles.btn}
-          style={{ maxWidth: 320, marginTop: 16 }}
-          onClick={() => setErrorCaught(initialError)}
-        >
-          Tentar novamente
-        </button>
+        <Error
+          code={errorCaught.code}
+          message={errorCaught.message}
+          onRetry={() => setErrorCaught(initialError)}
+        />
       </div>
     );
   }

@@ -16,6 +16,7 @@ export default function CoursesList() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState<number | null>(null);
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
   const router = useRouter();
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export default function CoursesList() {
     return () => {
       alive = false;
     };
-  }, [router]);
+  }, [router, retry]);
 
   const selectSubject = async (valor: number) => {
     if (!user?.email || submitting) return;
@@ -63,7 +64,15 @@ export default function CoursesList() {
   if (error)
     return (
       <AppShell>
-        <Error code={error.code} message={error.message} />
+        <Error
+          code={error.code}
+          message={error.message}
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setRetry((r) => r + 1);
+          }}
+        />
       </AppShell>
     );
 
