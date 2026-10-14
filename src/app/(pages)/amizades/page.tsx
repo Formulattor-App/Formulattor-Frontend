@@ -9,6 +9,7 @@ import Picture from "../../../components/ProfilePicture";
 import styles from "./Style.module.css";
 
 type User = {
+  id?: number;
   nome?: string;
   email?: string;
   email_amizades?: string[];
@@ -235,6 +236,14 @@ export default function Friendships() {
                           <strong>{f.nome}</strong>
                           <small>{f.email}</small>
                         </div>
+                        {f.id && (
+                          <button
+                            className={styles.ghost}
+                            onClick={() => router.push(`/perfil/${f.id}`)}
+                          >
+                            Ver perfil
+                          </button>
+                        )}
                         <button
                           className={styles.danger}
                           onClick={() => user?.email && f.email && removeFriendship(user.email, f.email)}
