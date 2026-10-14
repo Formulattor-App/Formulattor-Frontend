@@ -114,20 +114,39 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
           <div className={styles.headerInfo}>
             <h1 className={styles.name}>{profile.nome}</h1>
             {profile.email && <p className={styles.email}>{profile.email}</p>}
-            <p className={styles.score}>{profile.pontuacao} pontos</p>
           </div>
         </section>
 
         {profile.private ? (
           <section className={styles.card} aria-label="Perfil privado">
-            <p className={styles.emptyTitle}>Perfil privado</p>
+            <p className={styles.emptyTitle}>Perfil privado 🔒</p>
             <p>Esta conta é privada. Adicione como amigo para ver mais.</p>
           </section>
         ) : (
           <>
-            <section className={styles.card} aria-label="Sobre">
+            <div className={styles.stats} aria-label="Resumo">
+              <div className={`${styles.stat} ${styles.statPoints}`}>
+                <span className={styles.statNum}>{profile.pontuacao}</span>
+                <span className={styles.statLabel}>pontos</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statNum}>{(profile.vistas ?? []).length}</span>
+                <span className={styles.statLabel}>aulas vistas</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statNum}>{(profile.amigos ?? []).length}</span>
+                <span className={styles.statLabel}>amigos</span>
+              </div>
+              <div className={styles.stat}>
+                <span className={styles.statNum}>{(profile.conquistas ?? []).length}</span>
+                <span className={styles.statLabel}>conquistas</span>
+              </div>
+            </div>
+
+            <div className={styles.bento}>
+            <section className={`${styles.card} ${styles.span4}`} aria-label="Sobre">
               <div className={styles.cardHead}>
-                <h2>Sobre</h2>
+                <h2>💬 Sobre</h2>
                 {profile.isSelf && !editing && (
                   <button className={styles.ghost} onClick={() => setEditing(true)} type="button">
                     Editar
@@ -140,7 +159,7 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
                     className={styles.textarea}
                     value={draft}
                     maxLength={300}
-                    rows={3}
+                    rows={4}
                     placeholder="Conte um pouco sobre você e seus estudos..."
                     onChange={(e) => setDraft(e.target.value)}
                     aria-label="Descrição do perfil"
@@ -161,10 +180,25 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
               )}
             </section>
 
-            <section className={styles.card} aria-label="Conquistas">
-              <h2>Conquistas</h2>
+            <section className={`${styles.card} ${styles.span2}`} aria-label="Matérias">
+              <h2>📚 Matérias</h2>
+              {(profile.matriculas ?? []).length === 0 ? (
+                <p className={styles.muted}>Sem matrículas.</p>
+              ) : (
+                <div className={styles.chips}>
+                  {profile.matriculas!.map((m) => (
+                    <span key={m.materia_id} className={styles.chip}>
+                      {m.materia}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className={`${styles.card} ${styles.span6}`} aria-label="Conquistas">
+              <h2>🏆 Conquistas</h2>
               {(profile.conquistas ?? []).length === 0 ? (
-                <p className={styles.muted}>Nenhuma conquista ainda.</p>
+                <p className={styles.muted}>Nenhuma conquista ainda. Continue estudando!</p>
               ) : (
                 <ul className={styles.badges}>
                   {profile.conquistas!.map((c) => (
@@ -177,8 +211,8 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
               )}
             </section>
 
-            <section className={styles.card} aria-label="Amizades">
-              <h2>Amigos ({(profile.amigos ?? []).length})</h2>
+            <section className={`${styles.card} ${styles.span3}`} aria-label="Amizades">
+              <h2>👥 Amigos</h2>
               {(profile.amigos ?? []).length === 0 ? (
                 <p className={styles.muted}>Nenhum amigo ainda.</p>
               ) : (
@@ -194,8 +228,8 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
               )}
             </section>
 
-            <section className={styles.card} aria-label="Aulas vistas">
-              <h2>Aulas vistas ({(profile.vistas ?? []).length})</h2>
+            <section className={`${styles.card} ${styles.span3}`} aria-label="Aulas vistas">
+              <h2>👀 Vistas</h2>
               {(profile.vistas ?? []).length === 0 ? (
                 <p className={styles.muted}>Nenhuma aula vista ainda.</p>
               ) : (
@@ -210,21 +244,7 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
                 </ul>
               )}
             </section>
-
-            <section className={styles.card} aria-label="Matrículas">
-              <h2>Matérias</h2>
-              {(profile.matriculas ?? []).length === 0 ? (
-                <p className={styles.muted}>Sem matrículas.</p>
-              ) : (
-                <div className={styles.chips}>
-                  {profile.matriculas!.map((m) => (
-                    <span key={m.materia_id} className={styles.chip}>
-                      {m.materia}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </section>
+            </div>
           </>
         )}
       </div>
