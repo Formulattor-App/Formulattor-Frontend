@@ -34,6 +34,8 @@ export default function Friendships() {
   const [accountFilter, setAccountFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
+  const [pendingSent, setPendingSent] = useState<string[]>([]);
+  const [sending, setSending] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const loadedViews = useRef<Set<View>>(new Set());
   const router = useRouter();
@@ -139,23 +141,43 @@ export default function Friendships() {
     };
   }, [user, view, refreshKey, accountFilter, resolveEmail]);
 
+  useEffect(() => {
+    setPendingSent((prev) => {
+      const fromServer = sentReq
+        .map((r) => r.email_destinatario)
+        .filter((e): e is string => !!e);
+      const merged = new Set([...prev, ...fromServer]);
+      return [...merged];
+    });
+  }, [sentReq]);
+
   const acceptRequest = async (id: number) => {
     await api.post(`friends/accept/${id}`, {});
     refresh();
   };
 
-  const denyRequest = async (id: number) => {
+  const denyRequest = async (id: number, email?: string) => {
     await api.delete(`friends/requests/delete/${id}`);
+    if (email) setPendingSent((prev) => prev.filter((e) => e !== email));
     refresh();
   };
 
   const sendRequest = async (email_dest: string) => {
-    if (!user?.email) return;
-    await api.post("friends/send_request", {
-      recipientEmail: email_dest,
-      senderEmail: user.email,
-    });
-    refresh();
+    if (!user?.email || sending) return;
+    setSending(email_dest);
+    try {
+      await api.post("friends/send_request", {
+        recipientEmail: email_dest,
+        senderEmail: user.email,
+      });
+    } catch {
+      // Mesmo em erro (ex.: pedido já pendente), trava o botão
+      // para não gerar cliques duplicados.
+    } finally {
+      setPendingSent((prev) => (prev.includes(email_dest) ? prev : [...prev, email_dest]));
+      setSending(null);
+      refresh();
+    }
   };
 
   const removeFriendship = async (email_user: string, email_friend: string) => {
@@ -271,7 +293,7 @@ export default function Friendships() {
                           <strong>{req.outro_nome ?? req.email_destinatario}</strong>
                           <small>aguardando resposta</small>
                         </div>
-                        <button className={styles.ghost} onClick={() => denyRequest(req.id)}>
+                        <button className={styles.ghost} onClick={() => denyRequest(req.id, req.email_destinatario)}>
                           Cancelar
                         </button>
                       </li>
@@ -313,9 +335,17 @@ export default function Friendships() {
                           </div>
                           {isFriend ? (
                             <span className={styles.pill}>Amigos</span>
+                          ) : pendingSent.includes(u.email ?? "") ? (
+                            <button className={styles.pending} disabled>
+                              Pedido enviado
+                            </button>
                           ) : (
-                            <button className={styles.primary} onClick={() => u.email && sendRequest(u.email)}>
-                              Adicionar
+                            <button
+                              className={styles.primary}
+                              disabled={sending === u.email}
+                              onClick={() => u.email && sendRequest(u.email)}
+                            >
+                              {sending === u.email ? "Enviando..." : "Adicionar"}
                             </button>
                           )}
                         </li>
