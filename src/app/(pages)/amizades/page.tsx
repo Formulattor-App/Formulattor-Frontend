@@ -151,14 +151,31 @@ export default function Friendships() {
     refresh();
   };
 
+  const TABS: Array<{ id: View; label: string; count?: number }> = [
+    { id: "friends", label: "Amigos", count: friends.length },
+    { id: "received", label: "Recebidos", count: receivedReq.length },
+    { id: "sent", label: "Enviados", count: sentReq.length },
+    { id: "sendNew", label: "Buscar" },
+  ];
+
   return (
     <AppShell>
-      <div className={styles.container}>
-        <div className={styles.btnDiv} role="tablist" aria-label="Amizades">
-          <button className={styles.filterBtn} onClick={() => setView("friends")}>Amigos</button>
-          <button className={styles.filterBtn} onClick={() => setView("received")}>Recebidos</button>
-          <button className={styles.filterBtn} onClick={() => setView("sent")}>Enviados</button>
-          <button className={styles.filterBtn} onClick={() => setView("sendNew")}>Buscar</button>
+      <div className={styles.page}>
+        <div className={styles.tabs} role="tablist" aria-label="Amizades">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={view === t.id}
+              className={view === t.id ? styles.tabActive : styles.tab}
+              onClick={() => setView(t.id)}
+            >
+              {t.label}
+              {t.count !== undefined && t.count > 0 && (
+                <span className={styles.badge}>{t.count}</span>
+              )}
+            </button>
+          ))}
         </div>
 
         {loading ? (
@@ -166,88 +183,125 @@ export default function Friendships() {
         ) : (
           <>
             {view === "friends" && (
-              <div>
-                <p className={styles.contentTitle}>Amigos</p>
-                <div className={styles.mainContent}>
-                  {friends.length === 0 && <p>Você ainda não tem amigos. Use a busca para encontrar pessoas.</p>}
-                  {friends.map((f) => (
-                    <div key={f.email} className={styles.sentList}>
-                      <Picture user={f} size={52} />
-                      <p className={styles.listText}>{f.nome}</p>
-                      <button
-                        className={styles.removeFriendBtn}
-                        onClick={() => user?.email && f.email && removeFriendship(user.email, f.email)}
-                      >
-                        Remover
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <section aria-label="Seus amigos">
+                {friends.length === 0 ? (
+                  <div className={styles.empty}>
+                    <p className={styles.emptyTitle}>Nenhum amigo ainda</p>
+                    <p>Busque colegas pelo nome ou e-mail e envie um pedido.</p>
+                    <button className={styles.primary} onClick={() => setView("sendNew")}>
+                      Buscar pessoas
+                    </button>
+                  </div>
+                ) : (
+                  <ul className={styles.list}>
+                    {friends.map((f) => (
+                      <li key={f.email} className={styles.person}>
+                        <Picture user={f} size={52} />
+                        <div className={styles.personInfo}>
+                          <strong>{f.nome}</strong>
+                          <small>{f.email}</small>
+                        </div>
+                        <button
+                          className={styles.danger}
+                          onClick={() => user?.email && f.email && removeFriendship(user.email, f.email)}
+                        >
+                          Remover
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
             {view === "received" && (
-              <div>
-                <p className={styles.contentTitle}>Pedidos recebidos</p>
-                <div className={styles.mainContent}>
-                  {receivedReq.length === 0 && <p>Nenhum pedido recebido.</p>}
-                  {receivedReq.map((req) => (
-                    <div key={req.id} className={styles.receivedList}>
-                      <span className={styles.listText}>
-                        {req.outro_nome ?? req.email_remetente} quer ser seu amigo
-                      </span>
-                      <div className={styles.requestBtn}>
-                        <button className={styles.deleteReq} onClick={() => denyRequest(req.id)}>Recusar</button>
-                        <button className={styles.acceptReq} onClick={() => acceptRequest(req.id)}>Aceitar</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <section aria-label="Pedidos recebidos">
+                {receivedReq.length === 0 ? (
+                  <div className={styles.empty}>
+                    <p className={styles.emptyTitle}>Nada por aqui</p>
+                    <p>Quando alguém te adicionar, o pedido aparece aqui.</p>
+                  </div>
+                ) : (
+                  <ul className={styles.list}>
+                    {receivedReq.map((req) => (
+                      <li key={req.id} className={styles.person}>
+                        <div className={styles.personInfo}>
+                          <strong>{req.outro_nome ?? req.email_remetente}</strong>
+                          <small>quer ser seu amigo</small>
+                        </div>
+                        <div className={styles.rowBtns}>
+                          <button className={styles.ghost} onClick={() => denyRequest(req.id)}>
+                            Recusar
+                          </button>
+                          <button className={styles.primary} onClick={() => acceptRequest(req.id)}>
+                            Aceitar
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
             {view === "sent" && (
-              <div>
-                <p className={styles.contentTitle}>Pedidos enviados</p>
-                <div className={styles.mainContent}>
-                  {sentReq.length === 0 && <p>Nenhum pedido enviado.</p>}
-                  {sentReq.map((req) => (
-                    <div key={req.id} className={styles.sentList}>
-                      <span className={styles.listText}>
-                        Para {req.outro_nome ?? req.email_destinatario}
-                      </span>
-                      <button className={styles.deleteReq} onClick={() => denyRequest(req.id)}>Cancelar</button>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <section aria-label="Pedidos enviados">
+                {sentReq.length === 0 ? (
+                  <div className={styles.empty}>
+                    <p className={styles.emptyTitle}>Nenhum pedido enviado</p>
+                    <p>Os pedidos que você enviar ficam listados aqui.</p>
+                  </div>
+                ) : (
+                  <ul className={styles.list}>
+                    {sentReq.map((req) => (
+                      <li key={req.id} className={styles.person}>
+                        <div className={styles.personInfo}>
+                          <strong>{req.outro_nome ?? req.email_destinatario}</strong>
+                          <small>aguardando resposta</small>
+                        </div>
+                        <button className={styles.ghost} onClick={() => denyRequest(req.id)}>
+                          Cancelar
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             )}
 
             {view === "sendNew" && (
-              <div>
+              <section aria-label="Buscar pessoas">
                 <input
-                  className={styles.filterInput}
+                  className={styles.search}
                   placeholder="Buscar por nome ou e-mail"
                   value={accountFilter}
                   onChange={(e) => setAccountFilter(e.target.value)}
                   aria-label="Buscar usuários"
                 />
-                <div className={styles.mainContent}>
+                <ul className={styles.list}>
                   {users
                     .filter((u) => u.email !== user?.email)
-                    .map((u) => (
-                      <div key={u.email} className={styles.sentList}>
-                        <Picture user={u} size={44} />
-                        <p className={styles.listText}>{`${u.nome} (${u.email})`}</p>
-                        {!(user?.email_amizades ?? []).includes(u.email ?? "") && (
-                          <button className={styles.addFriendBtn} onClick={() => u.email && sendRequest(u.email)}>
-                            Adicionar
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                </div>
-              </div>
+                    .map((u) => {
+                      const isFriend = (user?.email_amizades ?? []).includes(u.email ?? "");
+                      return (
+                        <li key={u.email} className={styles.person}>
+                          <Picture user={u} size={44} />
+                          <div className={styles.personInfo}>
+                            <strong>{u.nome}</strong>
+                            <small>{u.email}</small>
+                          </div>
+                          {isFriend ? (
+                            <span className={styles.pill}>Amigos</span>
+                          ) : (
+                            <button className={styles.primary} onClick={() => u.email && sendRequest(u.email)}>
+                              Adicionar
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                </ul>
+              </section>
             )}
           </>
         )}
