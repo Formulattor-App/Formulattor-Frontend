@@ -124,33 +124,6 @@
   min-width: 0;
 }
 
-.footer {
-  border-top: 1px solid var(--border);
-  background: #fff;
-  padding: 1rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.footerNav {
-  display: flex;
-  gap: 1rem;
-}
-
-.footerNav a {
-  text-decoration: none;
-  color: var(--text-secondary);
-}
-
-.footerNav a:hover {
-  color: var(--primary);
-}
-
 @media (max-width: 48rem) {
   .desktopNav,
   .logoutBtn {

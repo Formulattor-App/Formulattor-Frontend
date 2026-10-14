@@ -200,16 +200,6 @@ export default function Home() {
               ))}
             </div>
           </section>
-
-          <section className={styles.mainSecs} aria-label="Tubito">
-            <button className={styles["goto-arduino"]} onClick={() => router.push("/aulas")}>
-              <Image src="/Icons/circuit-board-svgrepo-com.svg" alt="" width={28} height={28} />
-              <span>Venha testar o Tubito!</span>
-            </button>
-            <div className={styles["future-placeholder"]}>
-              <p className={styles["future-placeholderP"]}>Novidades do Arduino a caminho...</p>
-            </div>
-          </section>
         </div>
 
         <div className={styles.searchContent}>

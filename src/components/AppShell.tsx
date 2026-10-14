@@ -91,15 +91,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <main id="conteudo-app" className={styles.main}>
         {children}
       </main>
-
-      <footer className={styles.footer}>
-        <span>© 2026 Formulattor</span>
-        <nav aria-label="Rodapé do app" className={styles.footerNav}>
-          <Link href="/home">Início</Link>
-          <Link href="/aulas">Aulas</Link>
-          <Link href="/">Site</Link>
-        </nav>
-      </footer>
     </div>
   );
 }
