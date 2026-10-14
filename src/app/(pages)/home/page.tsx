@@ -1,195 +1,219 @@
-"use client"
+"use client";
+
 import { useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import axios from 'axios';
-
-import FixList from "../../../components/FixList";
+import { api } from "../../../lib/api";
+import AppShell from "../../../components/AppShell";
+import Loading from "../../../components/Loading";
 import Error from "../../../components/InternalReport";
-
 import styles from "./Style.module.css";
-
-import friends from "../../../../public/Icons/friends-svgrepo-com.svg";
-import msgsquare from "../../../../public/Icons/message-square-lines-alt-svgrepo-com.svg";
-import settings from "../../../../public/Icons/settings-svgrepo-com.svg";
-import ranking from "../../../../public/Icons/ranking-svgrepo-com.svg";
-import coins from "../../../../public/Icons/coins-chinese-svgrepo-com.svg";
-import studying from "../../../../public/Icons/studying-exam-svgrepo-com.svg";
-import pensquare from "../../../../public/Icons/pen-square-svgrepo-com.svg";
-import classscene from "../../../../public/Icons/class-scene-svgrepo-com.svg";
-import book from "../../../../public/Icons/book-svgrepo-com.svg";
-import fire from "../../../../public/Icons/fire-svgrepo-com.svg";
-import puzzle from "../../../../public/Icons/puzzle-piece-svgrepo-com.svg";
-import trophy from "../../../../public/Icons/trophy-svgrepo-com.svg";
-import circuit from "../../../../public/Icons/circuit-board-svgrepo-com.svg";
-
 import Picture from "../../../components/ProfilePicture";
 
-export default function Home(){
+type User = {
+  id?: number;
+  nome?: string;
+  email?: string;
+  pontuacao?: number;
+  settings?: Record<string, unknown>;
+};
 
-    const router = useRouter();
-    
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
-    const [errorCaught, setErrorCaught] = useState({
-        caught: false,
-        code: 200,
-        message: "OK"
-    });
+type LeaderboardUser = { nome?: string; pontuacao?: number; email?: string };
 
-    const [leaderboard, setLeaderboard] = useState([]);
-    
-    useEffect(() => {
-        setToken(localStorage.getItem("token"));
-        // console.log(localStorage.getItem("email"));
-        axios.get(`http://localhost:5000/user/${localStorage.getItem("email")}`).then(response => {
-            // console.log(response.data);
-            setUser(response.data);
-        });
-    }, []);
+export default function Home() {
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState<{ code: number; message: string } | null>(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try{
-                axios.get("http://localhost:5000/users", {withCredentials: true, headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                    'Content-Type': 'application/json'
-                }}).then(response => {
-                    // console.log(response.data);
-                    setLeaderboard(response.data);
-                }
-                );
-            }
-            catch{
-                console.log("Erro ao buscar usuários");
-            }
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const email = localStorage.getItem("email");
+        if (!email) {
+          router.push("/login");
+          return;
         }
-        fetchData();
-    }, []);
+        const [me, all] = await Promise.all([
+          api.get(`/user/${encodeURIComponent(email)}`),
+          api.get("/users"),
+        ]);
+        if (!alive) return;
+        setUser(me.data);
+        setLeaderboard(Array.isArray(all.data) ? all.data : []);
+      } catch (e) {
+        const err = e as { response?: { status?: number; data?: unknown } };
+        if (!alive) return;
+        setError({
+          code: err?.response?.status ?? 500,
+          message:
+            typeof err?.response?.data === "string"
+              ? err.response.data
+              : "Não foi possível carregar seus dados.",
+        });
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
-    return (
-        <div className={styles.mainMenu}>
-            <div className={styles.mainContent}>
-                <div className={styles.contentFooterDiv}>
-                    <div className={styles.subHeader}>
-                        <div className={styles.userMainInfos}>
-                            <Picture user={user} size={75}/>
-                            {/* <Image src="data.src:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect fill='%635eea' width='60' height='60'/%3E%3C/svg%3E" alt="Profile Photo" className={styles.userMainInfosImg}/> */}
-                            <ul className={styles.userMainInfosUl}>
-                                <li className={styles.userMainInfosLi}>{user?.nome}</li>
-                                {/* onClick="getMatriculas()" */}
-                                <button className={styles.getMatriculas} onClick={() => {router.push(`/matriculas`)}} >Minhas matrículas</button>
-                            </ul>
-                        </div>
-
-                        <div className={styles.miniOptions}>
-                            <button className={styles.miniOptionsButton} title="Amigos" onClick={() => router.push("/amizades")}>
-                                <Image src={friends.src} width={24} height={24} alt="Friends Icon" className={styles.miniOptionsImg}/>
-                            </button>
-                            <button className={styles.miniOptionsButton} title="Mensagens">
-                                <Image src={msgsquare.src} width={24} height={24} alt="Messages Icon" className={styles.miniOptionsImg}/>
-                            </button>
-                            <button className={styles.miniOptionsButton} title="Configurações" onClick={() => router.push("/aspectos")}>
-                                <Image src={settings.src} width={24} height={24} alt="Settings Icon" className={styles.miniOptionsImg}/>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className={styles.secHolder}>
-                        <section className={styles.mainSecs}>
-                            <div className={styles["score-header"]}>
-                                <div className={styles["rank-info"]}>
-                                    <Image src={ranking.src} width={40} height={40} alt="Ranking Icon" className={styles.mainSecsImg}/>
-                                    <p>#0</p>
-                                </div>
-                                <div className={styles["score-display"]}>
-                                    <p>Pontuação</p>
-                                    <div className={styles["score-value"]}>
-                                        <p>0</p>
-                                        <Image src={coins.src} width={35} height={35} alt="Coins Icon"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className={styles["score-actions"]}>
-                                    {/* onClick="getQuestions()" */}
-                                <button className={styles["action-btn"]} >
-                                    <Image src={pensquare.src} width={20} height={20} alt="Exercises Icon" className={styles["action-btnImg"]}/>
-                                    <p className={styles["action-btnP"]}>Fazer Exercicios</p>
-                                </button>
-                                {/* onClick="getAulas()" */}
-                                <button className={styles["action-btn"]} onClick={() => {router.push('/aulas')}}>
-                                    <Image src={classscene.src} width={20} height={20} alt="Subject Icon" className={styles["action-btnImg"]} />
-                                    <p className={styles["action-btnP"]}>Aulas</p>
-                                </button>
-                                <button className={styles["action-btn"]}>
-                                    <Image src={studying.src} width={20} height={20} alt="Test Icon" className={styles["action-btnImg"]}/>
-                                    <p className={styles["action-btnP"]}>Testes grandes</p>
-                                </button>
-                            </div>
-                        </section>
-
-                        <section className={styles.mainSecs}>
-                            <div className={styles["exercise-header"]}>
-                                <div className={styles["exercise-info"]}>
-                                    <Image src={book.src} width={40} height={40} alt="Book Icon"/>
-                                    <p>0</p>
-                                </div>
-                                <div className={styles["exercise-streak"]}>
-                                    <p>Exercicios feitos</p>
-                                    <div className={styles["streak-display"]}>
-                                        <p>0</p>
-                                        <Image src={fire.src} width={40} height={40} alt="Fire Icon"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className={styles["exercise-extra"]}>
-                                <Image src={puzzle.src} width={40} height={40} alt="Extra Icon"/>
-                                <div className={styles["extra-text"]}>
-                                    <p className={styles["extra-textP"]}>Problema diário!</p>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section className={styles.mainSecs}>
-                            <div className={styles["leaderboard-header"]}>
-                                <div className={styles["leaderboard-icon"]}>
-                                    <Image src={trophy.src} width={40} height={40} alt="Leaderboard Icon"/>
-                                </div>
-                                <div className={styles["leaderboard-title"]}>
-                                    <p className={styles["leaderboard-titleP"]}>Leaderboard</p>
-                                </div>
-                            </div>
-                            <div>
-
-                                <FixList items={leaderboard || []} layout="leaderboard" config={null} />
-                                
-                            </div>
-                        </section>
-
-                        <section className={styles.mainSecs}>
-                            <button className={styles["goto-arduino"]}>
-                                <Image src={circuit.src} alt="Circuit Icon" width={25} height={25} className={styles["goto-arduinoImg"]}/>
-                                <p>Venha testar o Tubito!</p>
-                            </button>
-                        </section>
-
-                        <section className={styles.mainSecs}>
-                            <div className={styles["future-placeholder"]}>
-                                <p className={styles["future-placeholderP"]}>Arduino chegando...</p>
-                            </div>
-                        </section>
-                    </div>
-
-                    <div className={styles.searchContent}>
-                        <input className={styles.searchContentInput} type="search" placeholder="Procura geral..."/>
-                    </div>
-                </div>
-
-                <footer className={styles.footer}>
-                    <nav className={styles["footer-nav"]}></nav>
-                    <nav className={styles["footer-nav"]}></nav>
-                </footer>
-            </div>
-        </div>
+  const sortedBoard = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = [...leaderboard].sort(
+      (a, b) => (b.pontuacao ?? 0) - (a.pontuacao ?? 0)
     );
+    if (!q) return list.slice(0, 20);
+    return list.filter((u) => (u.nome ?? "").toLowerCase().includes(q)).slice(0, 20);
+  }, [leaderboard, query]);
+
+  const rank = useMemo(() => {
+    if (!user?.email) return "—";
+    const idx = [...leaderboard]
+      .sort((a, b) => (b.pontuacao ?? 0) - (a.pontuacao ?? 0))
+      .findIndex((u) => u.email === user.email);
+    return idx >= 0 ? `#${idx + 1}` : "—";
+  }, [leaderboard, user]);
+
+  if (loading) return <Loading type="spinner" size={150} message="Carregando sua home..." />;
+  if (error)
+    return (
+      <AppShell>
+        <Error code={error.code} message={error.message} />
+      </AppShell>
+    );
+
+  return (
+    <AppShell>
+      <div className={styles.mainContent}>
+        <div className={styles.subHeader}>
+          <div className={styles.userMainInfos}>
+            <Picture user={user} size={72} />
+            <ul className={styles.userMainInfosUl}>
+              <li className={styles.userMainInfosLi}>{user?.nome ?? "Estudante"}</li>
+              <button className={styles.getMatriculas} onClick={() => router.push("/matriculas")}>
+                Minhas matrículas
+              </button>
+            </ul>
+          </div>
+
+          <div className={styles.miniOptions}>
+            <button className={styles.miniOptionsButton} title="Amigos" onClick={() => router.push("/amizades")}>
+              <Image src="/Icons/friends-svgrepo-com.svg" width={24} height={24} alt="Amigos" />
+            </button>
+            <button
+              className={styles.miniOptionsButton}
+              title="Aulas"
+              onClick={() => router.push("/aulas")}
+            >
+              <Image src="/Icons/message-square-lines-alt-svgrepo-com.svg" width={24} height={24} alt="Aulas" />
+            </button>
+            <button className={styles.miniOptionsButton} title="Ajustes" onClick={() => router.push("/aspectos")}>
+              <Image src="/Icons/settings-svgrepo-com.svg" width={24} height={24} alt="Ajustes" />
+            </button>
+          </div>
+        </div>
+
+        <div className={styles.secHolder}>
+          <section className={styles.mainSecs} aria-label="Pontuação">
+            <div className={styles["score-header"]}>
+              <div className={styles["rank-info"]}>
+                <Image src="/Icons/ranking-svgrepo-com.svg" width={40} height={40} alt="Ranking" />
+                <p>{rank}</p>
+              </div>
+              <div className={styles["score-display"]}>
+                <p>Pontuação</p>
+                <div className={styles["score-value"]}>
+                  <p>{user?.pontuacao ?? 0}</p>
+                  <Image src="/Icons/coins-chinese-svgrepo-com.svg" width={32} height={32} alt="Moedas" />
+                </div>
+              </div>
+            </div>
+            <div className={styles["score-actions"]}>
+              <button className={styles["action-btn"]} onClick={() => router.push("/aulas")}>
+                <Image src="/Icons/pen-square-svgrepo-com.svg" width={20} height={20} alt="" />
+                <span>Fazer exercícios</span>
+              </button>
+              <button className={styles["action-btn"]} onClick={() => router.push("/aulas")}>
+                <Image src="/Icons/class-scene-svgrepo-com.svg" width={20} height={20} alt="" />
+                <span>Aulas</span>
+              </button>
+              <button className={styles["action-btn"]} onClick={() => router.push("/cursos")}>
+                <Image src="/Icons/studying-exam-svgrepo-com.svg" width={20} height={20} alt="" />
+                <span>Ver cursos</span>
+              </button>
+            </div>
+          </section>
+
+          <section className={styles.mainSecs} aria-label="Exercícios">
+            <div className={styles["exercise-header"]}>
+              <div className={styles["exercise-info"]}>
+                <Image src="/Icons/book-svgrepo-com.svg" width={40} height={40} alt="Exercícios" />
+                <p>{user?.pontuacao ?? 0}</p>
+              </div>
+              <div className={styles["exercise-streak"]}>
+                <p>Exercícios feitos</p>
+                <div className={styles["streak-display"]}>
+                  <p>{user?.pontuacao ?? 0}</p>
+                  <Image src="/Icons/fire-svgrepo-com.svg" width={36} height={36} alt="Ofensiva" />
+                </div>
+              </div>
+            </div>
+            <div className={styles["exercise-extra"]}>
+              <Image src="/Icons/puzzle-piece-svgrepo-com.svg" width={40} height={40} alt="Desafio" />
+              <div className={styles["extra-text"]}>
+                <p className={styles["extra-textP"]}>Problema diário em breve por aqui.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.mainSecs} aria-label="Leaderboard">
+            <div className={styles["leaderboard-header"]}>
+              <div className={styles["leaderboard-icon"]}>
+                <Image src="/Icons/trophy-svgrepo-com.svg" width={40} height={40} alt="Troféu" />
+              </div>
+              <div className={styles["leaderboard-title"]}>
+                <p className={styles["leaderboard-titleP"]}>Leaderboard</p>
+              </div>
+            </div>
+            <div className={styles["leaderboard-body"]}>
+              {sortedBoard.length === 0 && <p>Nenhum estudante por aqui ainda.</p>}
+              {sortedBoard.map((item, i) => (
+                <p key={`${item.email ?? item.nome ?? i}`} className={styles["leaderboard-text"]}>
+                  {i + 1}. {item.nome ?? "—"} — {item.pontuacao ?? 0} pts
+                </p>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.mainSecs} aria-label="Tubito">
+            <button className={styles["goto-arduino"]} onClick={() => router.push("/aulas")}>
+              <Image src="/Icons/circuit-board-svgrepo-com.svg" alt="" width={28} height={28} />
+              <span>Venha testar o Tubito!</span>
+            </button>
+            <div className={styles["future-placeholder"]}>
+              <p className={styles["future-placeholderP"]}>Novidades do Arduino a caminho...</p>
+            </div>
+          </section>
+        </div>
+
+        <div className={styles.searchContent}>
+          <input
+            className={styles.searchContentInput}
+            type="search"
+            placeholder="Filtrar ranking por nome..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Filtrar ranking por nome"
+          />
+        </div>
+      </div>
+    </AppShell>
+  );
 }

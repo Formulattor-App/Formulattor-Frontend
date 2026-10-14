@@ -9,9 +9,10 @@
     margin: 0;
     padding: 0;
     display: flex;
-    height: 100vh; 
-    background: #f0f4ff; 
-    color: #333; 
+    min-height: calc(100vh - 220px);
+    background: var(--bg-color);
+    color: var(--text-color);
+    gap: 1.5rem;
 }
 
 .sidebar {
@@ -305,7 +306,7 @@
 @media (max-width: 768px) {
     .body {
         flex-direction: column;
-        height: 170vh;
+        min-height: auto;
     }
     
     .mobile-menu-btn {
