@@ -1,70 +1,81 @@
-"use client"
-import react from 'react';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "../../../lib/api";
+import AppShell from "../../../components/AppShell";
+import Loading from "../../../components/Loading";
 import styles from "./Style.module.css";
-import FixList from '../../../components/FixList';
 
-import axios from 'axios';
+type Enrollment = { id?: number; materia_id?: number; data_matricula?: string };
+type User = { id?: number; nome?: string; email?: string };
 
-export default function UserCourses(){
+const SUBJECTS: Record<number, string> = { 1: "Física", 2: "Química", 3: "Matemática" };
 
-    const [userCourses, setUserCourses] = useState([]);
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
+export default function UserCourses() {
+  const [userCourses, setUserCourses] = useState<Enrollment[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
-    const router = useRouter();
-    
-    const resolveSubject = (subjectId: number) => {
-        if (subjectId === 1)
-            return "Física";
-        else if (subjectId === 2)
-            return "Química";
-        else if (subjectId === 3)
-            return "Matemática";
-    }
-
-    useEffect(() => {
-        setToken(localStorage.getItem("token"));
-        axios.get(`http://localhost:5000/user/${localStorage.getItem("email")}`).then(response => {
-            setUser(response.data);
-        });
-    }, []);
-
-    useEffect(() => {
-        try{
-            axios.get(`http://localhost:5000/enrollments/${user?.id}`, {
-                withCredentials: true,
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                    'Content-Type': 'application/json'
-                }
-            }).then(response => {
-                // console.log(response.data);
-                setUserCourses(response.data);
-            });
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const email = localStorage.getItem("email");
+        if (!email) {
+          router.push("/login");
+          return;
         }
-        catch(error){
-            // navigate("/login", { state: { isRegistering: false } });
-            console.error("Erro: ", error);
-        };
-    }, [user]);
+        const me = await api.get(`/user/${encodeURIComponent(email)}`);
+        if (!alive) return;
+        setUser(me.data);
+        if (me.data?.id) {
+          const enroll = await api.get(`enrollments/${me.data.id}`);
+          if (alive) setUserCourses(Array.isArray(enroll.data) ? enroll.data : []);
+        }
+      } catch {
+        if (alive) setUserCourses([]);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
-    return(
+  if (loading) return <Loading type="spinner" size={140} message="Carregando matrículas..." />;
 
-        <div>
-            <main className={styles.main}>
-
-                <FixList items={userCourses} layout="matriculas" config={resolveSubject}/>
-                
-            </main>
-
-            <button className={styles.getCursos} onClick={() => {
-                // console.log("getCursos");
-                router.push('/cursos');
-            }
-            }>Ver mais cursos</button>
-        </div>
-
-    )
+  return (
+    <AppShell>
+      <main className={styles.main}>
+        <h1>Minhas matrículas</h1>
+        {userCourses.length === 0 ? (
+          <p>Você ainda não se matriculou em nenhum curso.</p>
+        ) : (
+          <ul className={styles.list}>
+            {userCourses.map((item) => (
+              <li key={item.id} className={styles.mainSection}>
+                <h2>Matrícula: {item.id}</h2>
+                <p>
+                  Usuário: {user?.nome} ({user?.email})
+                </p>
+                <p>
+                  Matéria: {SUBJECTS[item.materia_id ?? 0] ?? item.materia_id} ({item.materia_id})
+                </p>
+                {item.data_matricula && (
+                  <p>Data: {new Date(item.data_matricula).toLocaleString("pt-BR")}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <button className={styles.getCursos} onClick={() => router.push("/cursos")}>
+          Ver mais cursos
+        </button>
+      </main>
+    </AppShell>
+  );
 }

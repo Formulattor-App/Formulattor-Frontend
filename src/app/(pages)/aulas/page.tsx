@@ -1,144 +1,147 @@
-"use client"
-import react from 'react';
-import axios from 'axios';
-import { useState, useEffect } from 'react';
-import FixList from '../../../components/FixList';
-import Error from '../../../components/InternalReport';
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "../../../lib/api";
+import AppShell from "../../../components/AppShell";
+import Loading from "../../../components/Loading";
+import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
-import { useRouter } from 'next/navigation';
 
-export default function Classes(){
+type ClassItem = { id: number; nome?: string; materia?: string };
 
-    const [user, setUser] = useState(null);
-    const [token, setToken] = useState(null);
-    const [currentClasses, setCurrentClasses] = useState([]);  
-    const [errorCaught, setErrorCaught] = useState({
-        caught: false,
-        code: 200,
-        message: "OK"
-    });
-    // const userData = useLocation();
-    const router = useRouter();
-    
+const FILTERS = [
+  { label: "Todas as aulas", url: "aulas" },
+  { label: "Física", url: "aulas/materias/fisica" },
+  { label: "Química", url: "aulas/materias/quimica" },
+  { label: "Matemática", url: "aulas/materias/matematica" },
+  { label: "Minhas aulas", url: null },
+];
 
+export default function Classes() {
+  const [user, setUser] = useState<{ id?: number; email?: string } | null>(null);
+  const [currentClasses, setCurrentClasses] = useState<ClassItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState("Todas as aulas");
+  const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const router = useRouter();
 
-
-    useEffect(() => {
-        setToken(localStorage.getItem("token"));
-        axios.get(`http://localhost:5000/user/${localStorage.getItem("email")}`).then(response => {
-            setUser(response.data);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const email = localStorage.getItem("email");
+        if (!email) {
+          router.push("/login");
+          return;
+        }
+        const [me, classes] = await Promise.all([
+          api.get(`/user/${encodeURIComponent(email)}`),
+          api.get("aulas"),
+        ]);
+        if (!alive) return;
+        setUser(me.data);
+        setCurrentClasses(Array.isArray(classes.data) ? classes.data : []);
+      } catch (e) {
+        const err = e as { response?: { status?: number; data?: unknown } };
+        if (!alive) return;
+        setError({
+          code: err?.response?.status ?? 500,
+          message: "Não foi possível carregar as aulas.",
         });
-        axios.get(`http://localhost:5000/aulas`, {
-            withCredentials: true,
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                'Content-Type': 'application/json'
-            }
-        }).then(response => {
-            setCurrentClasses(response.data);
-        });
-    }, []);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      alive = false;
+    };
+  }, [router]);
 
-
-    
-
-    const changeClasses = (url: string) => {
-        axios.get(`http://localhost:5000/${url}`, {
-            withCredentials: true,
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                'Content-Type': 'application/json'
-            }
-        }).then(response => {
-            setCurrentClasses(response.data);
-        });
+  const changeClasses = async (url: string | null, label: string) => {
+    setActiveFilter(label);
+    setLoading(true);
+    try {
+      const target =
+        url ?? `minhas-aulas?id=${encodeURIComponent(String(user?.id ?? ""))}`;
+      const res = await api.get(target);
+      setCurrentClasses(Array.isArray(res.data) ? res.data : []);
+    } catch {
+      setError({ code: 500, message: "Não foi possível filtrar as aulas." });
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const classAttempt = (classId: number) => {
-        axios.get(`http://localhost:5000/aulas/${classId}?id=${user?.id}`, {
-            withCredentials: true,
-            headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`,
-                'Content-Type': 'application/json'
-            }
-        }).then(response => {
-            console.log(response.status);
-            if (response.status === 200)
-                return router.push(`/aulas/${classId}`);
-        }).catch(error => {
-            console.log(error.response.data);
-            if (error.response.status === 400){
-                return router.push("/cursos");
-            }
-            else{
-                setErrorCaught({
-                    caught: false,
-                    code: 200,
-                    message: "OK"
-                });
-            }
-        });
+  const classAttempt = async (classId: number) => {
+    try {
+      const res = await api.get(`aulas/${classId}?id=${user?.id ?? ""}`);
+      if (res.status === 200) router.push(`/aulas/${classId}`);
+    } catch (e) {
+      const err = e as { response?: { status?: number } };
+      if (err?.response?.status === 400) router.push("/cursos");
+      else setError({ code: 500, message: "Não foi possível abrir a aula." });
     }
+  };
 
-    return(
+  if (loading) return <Loading type="spinner" size={140} message="Carregando aulas..." />;
+  if (error)
+    return (
+      <AppShell>
+        <Error code={error.code} message={error.message} />
+      </AppShell>
+    );
 
-        <div >
+  return (
+    <AppShell>
+      <div className={styles.body}>
+        <div className={styles.main}>
+          <div className={styles["filter-buttons"]} role="tablist" aria-label="Filtrar aulas">
+            {FILTERS.map((f) => (
+              <button
+                key={f.label}
+                className={`${styles["filter-btn"]} ${activeFilter === f.label ? styles.active : ""}`}
+                onClick={() => changeClasses(f.url, f.label)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
 
-            {errorCaught.caught && <Error code={errorCaught.code} message={errorCaught.message}/>}
-                  
-            {!errorCaught.caught && (
-                <div className={styles.body}>
-
-                    <div className={styles.sidebar}>
-                        <div className={styles.logo}>Formulattor</div>
-
-                        <div className={styles["menu-item"]} onClick={() => {changeClasses(`minhas-aulas?id=${user?.id}`)}}><i className={styles["fa-solid"]}></i> Minhas aulas</div>
-                        <div className={styles["menu-item"]}><i className={styles["fa-solid"]}></i> Videoaulas</div>
-                        <div className={styles["menu-item"]}><i className={styles["fa-solid"]}></i> Notícias</div>
-                    </div>
-
-                    <div className={styles.main}>
-                        <div className={styles["filter-buttons"]}>
-                            <button className={styles["filter-btn"]} onClick={() => {changeClasses("aulas")}}>Todas as aulas</button>
-                            <button className={styles["filter-btn"]} onClick={() => {changeClasses("aulas/materias/fisica")}}>Física</button>
-                            <button className={styles["filter-btn"]} onClick={() => {changeClasses("aulas/materias/quimica")}}>Química</button>
-                            <button className={styles["filter-btn"]} onClick={() => {changeClasses("aulas/materias/matematica")}}>Matemática</button>
-                        </div>
-
-                        <div className={styles.lessons} >
-                            <FixList layout="aulas" items={currentClasses} config={classAttempt}/>
-                        </div>
-
-                    </div>
-
-                    <div className={styles["right-panel"]}>
-                        <div className={styles.status}>
-                            <div><i className={`${styles["fa-solid"]} fa-crown`}></i><div>0</div></div>
-                            <div><i className={`${styles["fa-solid"]} fa-fire`}></i><div>0</div></div>
-                            <div><i className={`${styles["fa-solid"]} fa-gem`}></i><div>0</div></div>
-                        </div>
-
-                        <div className={styles.duo}>
-                            <i className={`${styles["fa-solid"]} fa-frog`}></i>
-                            <p>Parabéns! Você completou suas tarefas de hoje.</p>
-                        </div>
-
-                        <div className={styles.league}>
-                            <h3>Top 3 Diário</h3>
-                            <div className={styles["rank-list"]}>
-                                <div className={styles.rank}><span>1. _____</span><span>0 Pontos</span></div>
-                                <div className={styles.rank}><span>2. _____</span><span>0 Pontos</span></div>
-                                <div className={styles.rank}><span>3. _____</span><span>0 Pontos</span></div>
-                            </div>
-                        </div>
-
-                        <div className={styles.progress}>
-                            <h4>Barra de XP</h4>
-                            <div className={styles.bar}><div className={styles["bar-fill"]}></div></div>
-                        </div>
-                    </div>
-                </div>
-                )}
+          <div className={styles.lessons}>
+            {currentClasses.length === 0 && <p>Nenhuma aula encontrada.</p>}
+            {currentClasses.map((item) => (
+              <button key={item.id} className={styles.lesson} onClick={() => classAttempt(item.id)}>
+                <span className={styles.lessonSpan}>{item.nome ?? `Aula ${item.id}`}</span>
+              </button>
+            ))}
+          </div>
         </div>
-    )
+
+        <aside className={styles["right-panel"]} aria-label="Seu progresso">
+          <div className={styles.status}>
+            <div><div>0</div><small>coroas</small></div>
+            <div><div>0</div><small>ofensiva</small></div>
+            <div><div>0</div><small>gemas</small></div>
+          </div>
+          <div className={styles.duo}>
+            <p>Complete uma aula para começar sua ofensiva de hoje.</p>
+          </div>
+          <div className={styles.league}>
+            <h3>Top 3 diário</h3>
+            <div className={styles["rank-list"]}>
+              <div className={styles.rank}><span>1. —</span><span>0 pts</span></div>
+              <div className={styles.rank}><span>2. —</span><span>0 pts</span></div>
+              <div className={styles.rank}><span>3. —</span><span>0 pts</span></div>
+            </div>
+          </div>
+          <div className={styles.progress}>
+            <h4>Barra de XP</h4>
+            <div className={styles.bar}><div className={styles["bar-fill"]} /></div>
+          </div>
+        </aside>
+      </div>
+    </AppShell>
+  );
 }
