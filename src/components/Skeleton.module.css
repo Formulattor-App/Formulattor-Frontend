@@ -1,0 +1,153 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.block {
+  border-radius: 12px;
+  background: linear-gradient(100deg, #eceef4 40%, #f7f8fc 50%, #eceef4 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  min-height: 1rem;
+}
+
+.hero {
+  height: 6.5rem;
+  border-radius: var(--border-radius);
+}
+
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  height: 12rem;
+  border-radius: var(--border-radius);
+}
+
+.search {
+  height: 3.25rem;
+  max-width: 500px;
+  margin-inline: auto;
+  width: 100%;
+  border-radius: var(--border-radius);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.chip {
+  width: 8rem;
+  height: 2.5rem;
+  border-radius: 8px;
+}
+
+.circles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  padding: 1rem 0;
+}
+
+.circle {
+  width: 9rem;
+  height: 9rem;
+  border-radius: 999px;
+}
+
+.title {
+  height: 2rem;
+  max-width: 24rem;
+}
+
+.paragraph {
+  height: 5rem;
+}
+
+.question {
+  height: 10rem;
+  border-radius: var(--border-radius);
+}
+
+.courseCard {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  padding: 1.5rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.courseIcon {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 18px;
+}
+
+.line {
+  height: 1.1rem;
+  width: 70%;
+}
+
+.lineShort {
+  height: 1rem;
+  width: 45%;
+}
+
+.formCard {
+  width: min(26rem, 100%);
+  margin: 2rem auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.input {
+  height: 3rem;
+}
+
+.button {
+  height: 3rem;
+  border-radius: 12px;
+  margin-top: 0.4rem;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .circle {
+    width: 6.5rem;
+    height: 6.5rem;
+  }
+}

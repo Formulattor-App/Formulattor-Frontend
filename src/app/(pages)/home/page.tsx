@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 import Picture from "../../../components/ProfilePicture";
@@ -27,6 +27,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -62,7 +63,7 @@ export default function Home() {
     return () => {
       alive = false;
     };
-  }, [router]);
+  }, [router, retry]);
 
   const sortedBoard = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,11 +82,19 @@ export default function Home() {
     return idx >= 0 ? `#${idx + 1}` : "—";
   }, [leaderboard, user]);
 
-  if (loading) return <Loading type="spinner" size={150} message="Carregando sua home..." />;
+  if (loading) return <Skeleton variant="home" />;
   if (error)
     return (
       <AppShell>
-        <Error code={error.code} message={error.message} />
+        <Error
+          code={error.code}
+          message={error.message}
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setRetry((r) => r + 1);
+          }}
+        />
       </AppShell>
     );
 
@@ -189,16 +198,6 @@ export default function Home() {
                   {i + 1}. {item.nome ?? "—"} — {item.pontuacao ?? 0} pts
                 </p>
               ))}
-            </div>
-          </section>
-
-          <section className={styles.mainSecs} aria-label="Tubito">
-            <button className={styles["goto-arduino"]} onClick={() => router.push("/aulas")}>
-              <Image src="/Icons/circuit-board-svgrepo-com.svg" alt="" width={28} height={28} />
-              <span>Venha testar o Tubito!</span>
-            </button>
-            <div className={styles["future-placeholder"]}>
-              <p className={styles["future-placeholderP"]}>Novidades do Arduino a caminho...</p>
             </div>
           </section>
         </div>

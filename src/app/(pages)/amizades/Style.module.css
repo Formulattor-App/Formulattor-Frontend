@@ -1,139 +1,239 @@
-.container{
-    padding: 1rem;
-    background: linear-gradient(90deg, #e2e2e2, #cfa8f3);
-    min-height: 100vh;
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 46rem;
+  margin: 0 auto;
 }
 
-.filterBtn{
-    margin: 1rem;
-    border-width: 1px;
-    border-color: cornflowerblue;
-    border-radius: 15px;
-    padding: 5px;
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.3rem;
+  gap: 0.2rem;
 }
 
-.btnDiv{
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+.tab,
+.tabActive {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.6rem 0.4rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--light-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: var(--transition);
 }
 
-.contentTitle{
-    font-size: 5vh;
-    justify-self: center;
+.tab:hover {
+  color: var(--primary);
 }
 
-.noContentText{
-    justify-self: center;
-    margin-top: 15vh;
-    font-size: 6vh;
+.tabActive {
+  background: var(--primary);
+  color: #fff;
 }
 
-.mainContent{
-    min-height: 60vh;
+.badge {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
 }
 
-.sentList, .receivedList{
-    display: flex;
-    justify-self: center;
-    align-items: center;
-    padding: 1vh;
-    padding-left: 20px;
-    width: 60vw;
-    margin: 5vh;
-    border-radius: 10px;
-    border-color: black;
-    border-width: 2px;
+.tab .badge {
+  background: var(--secondary-color);
+  color: var(--primary);
 }
 
-.listText{
-    display: flex;
-    align-items: center;
-    font-size: 3.1vh;
-    width: 55vw;
+.search {
+  width: 100%;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+  outline: none;
+  margin-bottom: 1rem;
+  color: var(--text);
 }
 
-.deleteReq, .acceptReq{
-    display: flex;
-    width: 3vw;
-    height: 3vw;
-    align-items: center;
-    justify-content: center;
-    font-size: 2vw;
-    border-width: 2px;
-    border-radius: 20px;
+.search:focus {
+  border-color: var(--primary);
 }
 
-.deleteReq{
-    color: red;
-    border-color: red;
+.searching {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--light-text);
 }
 
-.acceptReq{
-    color: green;
-    border-color: green; 
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
-.requestBtn, .friendBtn{
-    display: flex;
-    gap: 1vh;
-    flex-direction: column;
-    justify-content: center;
-    width: 4vw;
-    height: 15vh;
+.person {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
 }
 
-.friendBtn{
-    width: fit-content;
-    height: fit-content;
+.personInfo {
+  flex: 1;
+  min-width: 0;
 }
 
-.removeFriendBtn{
-    background-color: rgb(126, 0, 0);
-    color: #d4d4d4;
+.personInfo strong {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
-.seeProfileBtn{
-    background-color: cornflowerblue;
-    color: #d4d4d4;
+.personInfo small {
+  color: var(--light-text);
+  overflow-wrap: anywhere;
 }
 
-.filterInput{
-    display: flex;
-    width: 65vw;
-    padding: 3vh;
-    border-width: 2px;
-    border-radius: 50px;
-    background: linear-gradient(90deg, #d4d4d4, #faf1ff);
-    justify-self: center;
+.rowBtns {
+  display: flex;
+  gap: 0.5rem;
 }
 
-.addFriendBtn, .alrFriendBtn, .cancelReqBtn, .thatsYouBtn, .removeFriendBtn, .seeProfileBtn{
-    border-width: 1px;
-    border-radius: 10px;
-    width: 10vw;
+.primary {
+  border: none;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.addFriendBtn{
-    background-color: rgb(62, 123, 255);
-    color: rgb(248, 248, 248);
-    border-color: #cfa8f3;
+.primary:hover {
+  background: var(--primary-hover);
 }
 
-.alrFriendBtn{
-    background-color: rgb(0, 170, 28);
-    color: rgb(248, 248, 248);
-    border-color: #cfa8f3;
+.ghost {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
-.cancelReqBtn{
-    background-color: rgb(126, 0, 0);
-    color: rgb(248, 248, 248);
-    border-color: #fff4f4;
+.ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
-.thatsYouBtn{
-    background-color: rgb(153, 153, 153);
-    color: rgb(248, 248, 248);
-    border-color: #000000;
+.danger {
+  border: 1px solid #f3c2c4;
+  border-radius: 999px;
+  background: #fff;
+  color: #b4232a;
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.danger:hover {
+  background: #fdf1f1;
+}
+
+.pill {
+  background: var(--secondary-color);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  white-space: nowrap;
+}
+
+.pending {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--secondary-color);
+  color: var(--light-text);
+  font-weight: 600;
+  padding: 0.55rem 1.2rem;
+  white-space: nowrap;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+.primary:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.empty {
+  background: var(--card-bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--border-radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.empty p {
+  margin: 0;
+  color: var(--light-text);
+}
+
+.emptyTitle {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text) !important;
+}
+
+.empty .primary {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 48rem) {
+  .tabs {
+    grid-template-columns: repeat(2, 1fr);
+    border-radius: var(--border-radius);
+  }
+
+  .person {
+    flex-wrap: wrap;
+  }
+
+  .rowBtns {
+    width: 100%;
+  }
+
+  .rowBtns .ghost,
+  .rowBtns .primary {
+    flex: 1;
+  }
 }

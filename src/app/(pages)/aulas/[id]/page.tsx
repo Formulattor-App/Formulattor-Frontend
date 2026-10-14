@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../../lib/api";
 import AppShell from "../../../../components/AppShell";
-import Loading from "../../../../components/Loading";
+import Skeleton from "../../../../components/Skeleton";
 import Error from "../../../../components/InternalReport";
 import styles from "./Style.module.css";
 
@@ -30,6 +30,7 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -56,7 +57,7 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, retry]);
 
   const getQuestion = async () => {
     try {
@@ -77,11 +78,19 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     setFeedback(isCorrect ? "Acertou! Mandou bem." : "Ops, releia com atenção e tente de novo.");
   };
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando aula..." />;
+  if (loading) return <Skeleton variant="detail" />;
   if (error)
     return (
       <AppShell>
-        <Error code={error.code} message={error.message} />
+        <Error
+          code={error.code}
+          message={error.message}
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setRetry((r) => r + 1);
+          }}
+        />
       </AppShell>
     );
 
@@ -97,25 +106,30 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
 
         <main className={styles.main}>
           {thisClass?.contexto && (
-            <section className={styles.secMain}>
-              <p>{thisClass.contexto}</p>
+            <section className={styles.secMain} aria-label="Resumo da aula">
+              <p className={styles.lede}>{thisClass.contexto}</p>
             </section>
           )}
 
-          <div className={styles.secMain}>
-            {thisClass?.conteudo_1 && (
-              <section className={styles.contentSect}>
-                <p>{thisClass.conteudo_1}</p>
-              </section>
-            )}
-            {thisClass?.conteudo_2 && (
-              <section className={styles.contentSect}>
-                <p>{thisClass.conteudo_2}</p>
-              </section>
-            )}
-          </div>
+          {(thisClass?.conteudo_1 || thisClass?.conteudo_2) && (
+            <div className={`${styles.secMain} ${styles.columns}`}>
+              {thisClass?.conteudo_1 && (
+                <section className={styles.contentSect} aria-label="Conteúdo parte 1">
+                  <h3>Parte 1</h3>
+                  <p>{thisClass.conteudo_1}</p>
+                </section>
+              )}
+              {thisClass?.conteudo_2 && (
+                <section className={styles.contentSect} aria-label="Conteúdo parte 2">
+                  <h3>Parte 2</h3>
+                  <p>{thisClass.conteudo_2}</p>
+                </section>
+              )}
+            </div>
+          )}
 
-          <div className={styles.secMain}>
+          <div className={styles.secMain} aria-label="Exercício">
+            <h3 className={styles.quizTitle}>Teste seu entendimento</h3>
             {!hasQuestions && (
               <button className={styles.btn} onClick={getQuestion}>
                 Gerar pergunta
@@ -126,13 +140,20 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
 
             <div className={styles.answQuest}>
               {question?.A?.map((alt, i) => (
-                <button key={i} className={styles.btn} onClick={() => didIGetItRight(!!alt.verdadeira)}>
-                  {alt.resposta}
+                <button key={i} className={styles.alt} onClick={() => didIGetItRight(!!alt.verdadeira)}>
+                  <span className={styles.altLetter} aria-hidden="true">
+                    {"ABCD"[i] ?? "•"}
+                  </span>
+                  <span>{alt.resposta}</span>
                 </button>
               ))}
             </div>
 
-            {feedback && <p role="status">{feedback}</p>}
+            {feedback && (
+              <p role="status" className={feedback.startsWith("Acertou") ? styles.feedbackOk : styles.feedbackNo}>
+                {feedback}
+              </p>
+            )}
           </div>
         </main>
       </div>

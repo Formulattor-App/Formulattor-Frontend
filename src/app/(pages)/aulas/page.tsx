@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 
@@ -24,6 +24,7 @@ export default function Classes() {
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState("Todas as aulas");
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
   const router = useRouter();
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export default function Classes() {
     return () => {
       alive = false;
     };
-  }, [router]);
+  }, [router, retry]);
 
   const changeClasses = async (url: string | null, label: string) => {
     setActiveFilter(label);
@@ -85,11 +86,19 @@ export default function Classes() {
     }
   };
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando aulas..." />;
+  if (loading) return <Skeleton variant="list" />;
   if (error)
     return (
       <AppShell>
-        <Error code={error.code} message={error.message} />
+        <Error
+          code={error.code}
+          message={error.message}
+          onRetry={() => {
+            setError(null);
+            setLoading(true);
+            setRetry((r) => r + 1);
+          }}
+        />
       </AppShell>
     );
 

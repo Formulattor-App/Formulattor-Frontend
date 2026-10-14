@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import styles from "./Style.module.css";
 
 type Enrollment = { id?: number; materia_id?: number; data_matricula?: string };
@@ -46,7 +46,7 @@ export default function UserCourses() {
     };
   }, [router]);
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando matrículas..." />;
+  if (loading) return <Skeleton variant="page" />;
 
   return (
     <AppShell>

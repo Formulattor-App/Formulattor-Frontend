@@ -1,35 +1,37 @@
-.body {
-  min-height: calc(100vh - 220px);
-}
-
-.container {
+.page {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
-.header {
+.hero {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow);
-  padding: 1.5rem 1.75rem;
+  padding: 1.75rem;
+  text-align: center;
 }
 
-.headerP {
+.title {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--text);
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
-.main {
+.subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--light-text);
+}
+
+.grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1.25rem;
 }
 
-.secOp {
+.card {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--border-radius);
@@ -38,31 +40,73 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--text);
+  gap: 0.4rem;
   cursor: pointer;
   transition: var(--transition);
+  font-family: inherit;
 }
 
-.secOp:hover:not(:disabled) {
+.card:hover:not(:disabled) {
   transform: translateY(-4px);
   box-shadow: var(--shadow-hover);
   border-color: var(--primary);
 }
 
-.secOp:disabled {
+.card:disabled {
   opacity: 0.7;
   cursor: wait;
 }
 
-.secOp img {
-  border-radius: 12px;
+.icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.tintPhysics {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.tintChemistry {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.tintMath {
+  background: #faf5ff;
+  color: var(--primary);
+}
+
+.name {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.tagline {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.topics {
+  color: var(--light-text);
+  font-size: 0.82rem;
+  margin-top: 0.15rem;
+}
+
+.cta {
+  margin-top: 0.75rem;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 @media (max-width: 48rem) {
-  .main {
+  .grid {
     grid-template-columns: 1fr;
   }
 }

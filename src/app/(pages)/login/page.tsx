@@ -6,7 +6,7 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { useDemo } from "../../../context/Context";
 import Error from "../../../components/InternalReport";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import styles from "./Style.module.css";
 
 type ErrorState = { caught: boolean; code: number; message: string };
@@ -108,14 +108,11 @@ function LoginForm() {
   if (errorCaught.caught) {
     return (
       <div className={styles.body}>
-        <Error code={errorCaught.code} message={errorCaught.message} />
-        <button
-          className={styles.btn}
-          style={{ maxWidth: 320, marginTop: 16 }}
-          onClick={() => setErrorCaught(initialError)}
-        >
-          Tentar novamente
-        </button>
+        <Error
+          code={errorCaught.code}
+          message={errorCaught.message}
+          onRetry={() => setErrorCaught(initialError)}
+        />
       </div>
     );
   }
@@ -232,7 +229,7 @@ function LoginForm() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading type="spinner" size={120} message="Carregando..." />}>
+    <Suspense fallback={<Skeleton variant="form" />}>
       <LoginForm />
     </Suspense>
   );
