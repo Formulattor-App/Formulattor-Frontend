@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 
@@ -60,7 +60,7 @@ export default function CoursesList() {
     }
   };
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando cursos..." />;
+  if (loading) return <Skeleton variant="cards" />;
   if (error)
     return (
       <AppShell>

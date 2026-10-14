@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 import Picture from "../../../components/ProfilePicture";
@@ -82,7 +82,7 @@ export default function Home() {
     return idx >= 0 ? `#${idx + 1}` : "—";
   }, [leaderboard, user]);
 
-  if (loading) return <Loading type="spinner" size={150} message="Carregando sua home..." />;
+  if (loading) return <Skeleton variant="home" />;
   if (error)
     return (
       <AppShell>

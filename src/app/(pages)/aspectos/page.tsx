@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import PictureList from "../../../components/ProfilePicList";
 import styles from "./Style.module.css";
 
@@ -78,7 +78,7 @@ export default function Settings() {
     }
   };
 
-  if (loading) return <Loading type="spinner" size={160} message="Carregando ajustes..." />;
+  if (loading) return <Skeleton variant="form" />;
 
   return (
     <AppShell>

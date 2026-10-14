@@ -6,7 +6,7 @@ import Link from "next/link";
 import { api } from "../../../lib/api";
 import { useDemo } from "../../../context/Context";
 import Error from "../../../components/InternalReport";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import styles from "./Style.module.css";
 
 type ErrorState = { caught: boolean; code: number; message: string };
@@ -229,7 +229,7 @@ function LoginForm() {
 
 export default function Page() {
   return (
-    <Suspense fallback={<Loading type="spinner" size={120} message="Carregando..." />}>
+    <Suspense fallback={<Skeleton variant="form" />}>
       <LoginForm />
     </Suspense>
   );

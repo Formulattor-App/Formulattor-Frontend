@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
-import Loading from "../../../components/Loading";
+import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 
@@ -86,7 +86,7 @@ export default function Classes() {
     }
   };
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando aulas..." />;
+  if (loading) return <Skeleton variant="list" />;
   if (error)
     return (
       <AppShell>

@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../../lib/api";
 import AppShell from "../../../../components/AppShell";
-import Loading from "../../../../components/Loading";
+import Skeleton from "../../../../components/Skeleton";
 import Error from "../../../../components/InternalReport";
 import styles from "./Style.module.css";
 
@@ -78,7 +78,7 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     setFeedback(isCorrect ? "Acertou! Mandou bem." : "Ops, releia com atenção e tente de novo.");
   };
 
-  if (loading) return <Loading type="spinner" size={140} message="Carregando aula..." />;
+  if (loading) return <Skeleton variant="detail" />;
   if (error)
     return (
       <AppShell>
