@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
 import Skeleton from "../../../components/Skeleton";
+import Picture from "../../../components/ProfilePicture";
 import PictureList from "../../../components/ProfilePicList";
 import styles from "./Style.module.css";
 
@@ -82,50 +83,74 @@ export default function Settings() {
 
   return (
     <AppShell>
-      <div className={styles.body}>
-        <button className={styles.backBtn} onClick={() => navigation.push("/home")}>
+      <div className={styles.page}>
+        <button className={styles.back} onClick={() => navigation.push("/home")} type="button">
           ← Voltar
         </button>
-        <div className={styles.content}>
-          <div className={styles.usernameDiv}>
-            <label className={styles.textLabel} htmlFor="username">Nome de usuário</label>
-            <input
-              id="username"
-              className={styles.usernameInput}
-              placeholder="Seu nome"
-              onChange={(e) => setUser((prev) => (prev ? { ...prev, nome: e.target.value } : prev))}
-              value={user?.nome ?? ""}
-            />
-          </div>
 
-          <div className={styles.checkboxDiv}>
-            <span className={styles.textLabel}>Conta pública</span>
+        <section className={styles.profile} aria-label="Seu perfil">
+          <Picture user={user} size={72} />
+          <div>
+            <h1 className={styles.name}>{user?.nome ?? "Estudante"}</h1>
+            <p className={styles.email}>{user?.email}</p>
+          </div>
+          <button
+            className={styles.photoBtn}
+            onClick={() => setChoosingPicture((v) => !v)}
+            type="button"
+          >
+            {choosingPicture ? "Fechar" : "Trocar foto"}
+          </button>
+        </section>
+
+        {choosingPicture && (
+          <section className={styles.card} aria-label="Escolher foto">
+            <PictureList setFoto={setFoto} />
+          </section>
+        )}
+
+        <section className={styles.card} aria-label="Nome de usuário">
+          <label className={styles.label} htmlFor="username">
+            Nome de usuário
+          </label>
+          <input
+            id="username"
+            className={styles.input}
+            placeholder="Seu nome"
+            onChange={(e) =>
+              setUser((prev) => (prev ? { ...prev, nome: e.target.value } : prev))
+            }
+            value={user?.nome ?? ""}
+          />
+        </section>
+
+        <section className={styles.card} aria-label="Privacidade">
+          <label className={styles.row} htmlFor="public">
+            <span>
+              <strong>Conta pública</strong>
+              <small>Outros estudantes podem encontrar você pela busca.</small>
+            </span>
             <input
+              id="public"
               type="checkbox"
+              className={styles.switch}
               checked={user?.settings?.publicAccount ?? false}
               onChange={(e) =>
                 setUser((prev) =>
-                  prev ? { ...prev, settings: { ...prev.settings, publicAccount: e.target.checked } } : prev
+                  prev
+                    ? { ...prev, settings: { ...prev.settings, publicAccount: e.target.checked } }
+                    : prev
                 )
               }
-              aria-label="Conta pública"
             />
-          </div>
+          </label>
 
-          {choosingPicture ? (
-            <PictureList setFoto={setFoto} />
-          ) : (
-            <button className={styles.backBtn} onClick={() => setChoosingPicture(true)}>
-              Escolher foto
-            </button>
-          )}
-
-          <label className={styles.textLabel} htmlFor="req">
+          <label className={styles.label} htmlFor="req">
             Solicitações de amizade
           </label>
           <select
             id="req"
-            className={styles.usernameInput}
+            className={styles.input}
             value={user?.settings?.requestConfig ?? "default"}
             onChange={(e) =>
               setUser((prev) =>
@@ -139,14 +164,22 @@ export default function Settings() {
               <option value="friendly">Aceitar todas automaticamente</option>
             )}
           </select>
+        </section>
 
-          {notice && <p role="status">{notice}</p>}
-          {updated && (
-            <button className={styles.updateButton} onClick={updateUser} disabled={saving}>
+        {notice && (
+          <p role="status" className={styles.notice}>
+            {notice}
+          </p>
+        )}
+
+        {updated && (
+          <div className={styles.savebar}>
+            <span>Você tem alterações não salvas.</span>
+            <button className={styles.save} onClick={updateUser} disabled={saving} type="button">
               {saving ? "Salvando..." : "Salvar alterações"}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </AppShell>
   );
