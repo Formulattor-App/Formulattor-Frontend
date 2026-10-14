@@ -1,24 +1,227 @@
 @import "tailwindcss";
 
-html, body, :root {
-  margin: 0;
-  padding: 0;
-  height: auto;
-  min-height: 100vh;
-  overflow-x: hidden;
-  overflow-y: auto; /* Esse CSS quebra o CSS normal, então houveram mudanças gerais, e provavelmente irão haver no futuro */
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: #ffffff;
+  --color-border: #eae2f0;
+  --color-header-border: #efe7f3;
+  --color-text: #000000;
+  --color-text-secondary: #333333;
+  --color-muted: #666666;
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-accent: #ec4899;
+  --color-accent-hover: #db2777;
+  --color-plum: #4c1d95;
+  --color-focus: #7c3aed;
+  --font-sans: var(--font-sans), "Inter", system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace,
+    SFMono-Regular, Menlo, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --border: #eae2f0;
+  --header-border: #efe7f3;
+  --text: #000000;
+  --text-secondary: #333333;
+  --muted: #666666;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --accent: #ec4899;
+  --accent-hover: #db2777;
+  --plum: #4c1d95;
+  --focus: #7c3aed;
+  --radius: 14px;
+
+  /* Aliases legados das telas do app (home como referência, agora unificados) */
+  --primary-color: var(--primary);
+  --secondary-color: #f0f4ff;
+  --accent-color: var(--accent);
+  --text-color: var(--text);
+  --light-text: var(--muted);
+  --bg-color: #fafbff;
+  --card-bg: var(--surface);
+  --border-radius: var(--radius);
+  --transition: 0.3s ease;
+  --shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  --shadow-hover: 0 8px 20px rgba(0, 0, 0, 0.12);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), "Inter", system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+section[id],
+footer[id],
+header[id] {
+  scroll-margin-top: 5rem;
+}
+
+.font-mono,
+code,
+kbd,
+pre {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+}
+
+.label-plum {
+  color: var(--plum);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.site-header {
+  background: #ffffff;
+  border-bottom: 1px solid var(--header-border);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.btn-primary:hover {
+  color: #ffffff;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--primary);
+  background: #ffffff;
+  border: 1px solid var(--primary);
+}
+
+.btn-secondary:hover {
+  color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.container-x {
+  width: min(70rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.section-pad {
+  padding-block: clamp(4.5rem, 8vw, 6rem);
+}
+
+@media (max-width: 48rem) {
+  .section-pad {
+    padding-block: 3.5rem;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-weight: 700;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
