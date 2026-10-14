@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "../../../lib/api";
 import AppShell from "../../../components/AppShell";
@@ -33,7 +33,9 @@ export default function Friendships() {
   const [users, setUsers] = useState<User[]>([]);
   const [accountFilter, setAccountFilter] = useState("");
   const [loading, setLoading] = useState(true);
+  const [searching, setSearching] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const loadedViews = useRef<Set<View>>(new Set());
   const router = useRouter();
 
   const resolveEmail = useCallback(async (email: string) => {
@@ -67,7 +69,13 @@ export default function Friendships() {
   useEffect(() => {
     if (!user?.email) return;
     let alive = true;
-    setLoading(true);
+    // Na busca, refeeds por digitação não podem desmontar o input:
+    // usam `searching` (indicador discreto) em vez do skeleton cheio.
+    if (view === "sendNew" && loadedViews.current.has(view)) {
+      setSearching(true);
+    } else {
+      setLoading(true);
+    }
     const load = async () => {
       try {
         if (view === "friends") {
@@ -117,7 +125,11 @@ export default function Friendships() {
           setUsers([]);
         }
       } finally {
-        if (alive) setLoading(false);
+        if (alive) {
+          setLoading(false);
+          setSearching(false);
+          loadedViews.current.add(view);
+        }
       }
     };
     const t = setTimeout(load, accountFilter && view === "sendNew" ? 350 : 0);
@@ -178,7 +190,7 @@ export default function Friendships() {
           ))}
         </div>
 
-        {loading ? (
+        {loading && view !== "sendNew" ? (
           <Skeleton variant="page" />
         ) : (
           <>
@@ -278,7 +290,16 @@ export default function Friendships() {
                   onChange={(e) => setAccountFilter(e.target.value)}
                   aria-label="Buscar usuários"
                 />
-                <ul className={styles.list}>
+                {loading ? (
+                  <Skeleton variant="page" />
+                ) : (
+                  <>
+                    {searching && (
+                      <p className={styles.searching} role="status">
+                        Buscando...
+                      </p>
+                    )}
+                    <ul className={styles.list}>
                   {users
                     .filter((u) => u.email !== user?.email)
                     .map((u) => {
@@ -300,7 +321,9 @@ export default function Friendships() {
                         </li>
                       );
                     })}
-                </ul>
+                    </ul>
+                  </>
+                )}
               </section>
             )}
           </>
