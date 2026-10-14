@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { api } from "../../../lib/api";
@@ -18,7 +19,7 @@ type User = {
   settings?: Record<string, unknown>;
 };
 
-type LeaderboardUser = { nome?: string; pontuacao?: number; email?: string };
+type LeaderboardUser = { id?: number; nome?: string; pontuacao?: number; email?: string };
 
 export default function Home() {
   const router = useRouter();
@@ -103,7 +104,15 @@ export default function Home() {
       <div className={styles.mainContent}>
         <div className={styles.subHeader}>
           <div className={styles.userMainInfos}>
-            <Picture user={user} size={72} />
+            <button
+              className={styles.avatarBtn}
+              onClick={() => user?.id && router.push(`/perfil/${user.id}`)}
+              title="Ver meu perfil"
+              aria-label="Ver meu perfil"
+              type="button"
+            >
+              <Picture user={user} size={72} />
+            </button>
             <ul className={styles.userMainInfosUl}>
               <li className={styles.userMainInfosLi}>{user?.nome ?? "Estudante"}</li>
               <button className={styles.getMatriculas} onClick={() => router.push("/matriculas")}>
@@ -195,7 +204,15 @@ export default function Home() {
               {sortedBoard.length === 0 && <p>Nenhum estudante por aqui ainda.</p>}
               {sortedBoard.map((item, i) => (
                 <p key={`${item.email ?? item.nome ?? i}`} className={styles["leaderboard-text"]}>
-                  {i + 1}. {item.nome ?? "—"} — {item.pontuacao ?? 0} pts
+                  {i + 1}.{" "}
+                  {item.id ? (
+                    <Link href={`/perfil/${item.id}`} className={styles["leaderboard-link"]}>
+                      {item.nome ?? "—"}
+                    </Link>
+                  ) : (
+                    (item.nome ?? "—")
+                  )}{" "}
+                  — {item.pontuacao ?? 0} pts
                 </p>
               ))}
             </div>

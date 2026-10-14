@@ -88,6 +88,19 @@
     gap: 1rem;
 }
 
+.avatarBtn {
+    border: none;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: var(--transition);
+}
+
+.avatarBtn:hover {
+    transform: scale(1.04);
+}
+
 .userMainInfosImg {
     width: 60px;
     height: 60px;
@@ -325,6 +338,17 @@
     align-items: center;
     align-self: center;
     flex-direction: row;
+    gap: 0.3rem;
+}
+
+.leaderboard-link{
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.leaderboard-link:hover{
+    text-decoration: underline;
 }
 
 .virtuoso-container::-webkit-scrollbar {

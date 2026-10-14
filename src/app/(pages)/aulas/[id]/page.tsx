@@ -39,6 +39,8 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
         const res = await api.get(`aulas/${encodeURIComponent(id)}`);
         if (!alive) return;
         setThisClass(res.data);
+        // Registra a vista em segundo plano, sem travar a leitura.
+        api.post(`aulas/${encodeURIComponent(id)}/vista`).catch(() => {});
       } catch (e) {
         const err = e as { response?: { status?: number; data?: unknown } };
         if (!alive) return;

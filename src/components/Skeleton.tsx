@@ -1,6 +1,6 @@
 import styles from "./Skeleton.module.css";
 
-export type SkeletonVariant = "home" | "list" | "detail" | "cards" | "form" | "page";
+export type SkeletonVariant = "home" | "list" | "detail" | "cards" | "form" | "page" | "profile";
 
 function Block({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return <div className={`${styles.block} ${className}`} style={style} aria-hidden="true" />;
@@ -75,6 +75,20 @@ export default function Skeleton({ variant }: { variant: SkeletonVariant }) {
         <>
           <Block className={styles.title} />
           <Block className={styles.card} />
+          <Block className={styles.card} />
+          <Block className={styles.card} />
+        </>
+      )}
+
+      {variant === "profile" && (
+        <>
+          <div className={styles.profileHead}>
+            <Block className={styles.avatar} />
+            <div className={styles.profileLines}>
+              <Block className={styles.title} />
+              <Block className={styles.line} />
+            </div>
+          </div>
           <Block className={styles.card} />
           <Block className={styles.card} />
         </>
