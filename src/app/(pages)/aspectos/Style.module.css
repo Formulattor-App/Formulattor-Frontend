@@ -159,6 +159,19 @@
   text-align: center;
 }
 
+.fieldError {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #b4232a;
+}
+
+.preview {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+}
+
 .savebar {
   position: fixed;
   bottom: 1rem;

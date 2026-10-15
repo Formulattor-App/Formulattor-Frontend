@@ -17,12 +17,16 @@ type PictureProps = {
 }
 
 const Picture: React.FC<PictureProps> = ({user, size}) => {
+    const custom = user?.settings?.custom;
+    const customUrl = typeof custom?.url === "string" ? custom.url : "";
+
     return(
 
         <div style={{margin: 10}}>
 
-            {( (user?.id === 3 ||  user?.id === 11) && (user?.settings?.custom?.enabled)) ? (
-                <Image src={user?.settings?.custom?.url} width={size} height={size} style={{borderRadius: 50}} alt="Profile Icon"/>
+            {(user?.admin === true && custom?.enabled === true && customUrl !== "") ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={customUrl} width={size} height={size} style={{borderRadius: 50, objectFit: "cover"}} alt="Foto de perfil personalizada"/>
             ) : (
 
                 <div>

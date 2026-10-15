@@ -9,13 +9,16 @@ import Picture from "../../../components/ProfilePicture";
 import PictureList from "../../../components/ProfilePicList";
 import styles from "./Style.module.css";
 
+type CustomPhoto = { enabled?: boolean; url?: string };
+
 type Settings = {
   publicAccount?: boolean;
   requestConfig?: string;
   foto?: number;
+  custom?: CustomPhoto;
 };
 
-type User = { nome?: string; email?: string; settings?: Settings };
+type User = { nome?: string; email?: string; admin?: boolean; settings?: Settings };
 
 export default function Settings() {
   const [user, setUser] = useState<User | null>(null);
@@ -106,6 +109,80 @@ export default function Settings() {
         {choosingPicture && (
           <section className={styles.card} aria-label="Escolher foto">
             <PictureList setFoto={setFoto} />
+          </section>
+        )}
+
+        {user?.admin === true && (
+          <section className={styles.card} aria-label="Foto personalizada (admin)">
+            <label className={styles.row} htmlFor="customEnabled">
+              <span>
+                <strong>Foto personalizada</strong>
+                <small>Recurso de administrador: usa uma imagem por link (https).</small>
+              </span>
+              <input
+                id="customEnabled"
+                type="checkbox"
+                className={styles.switch}
+                checked={user?.settings?.custom?.enabled ?? false}
+                onChange={(e) =>
+                  setUser((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            custom: { ...prev.settings?.custom, enabled: e.target.checked },
+                          },
+                        }
+                      : prev
+                  )
+                }
+              />
+            </label>
+
+            {(user?.settings?.custom?.enabled ?? false) && (
+              <>
+                <label className={styles.label} htmlFor="customUrl">
+                  Link da imagem
+                </label>
+                <input
+                  id="customUrl"
+                  className={styles.input}
+                  placeholder="https://..."
+                  inputMode="url"
+                  onChange={(e) =>
+                    setUser((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            settings: {
+                              ...prev.settings,
+                              custom: { ...prev.settings?.custom, url: e.target.value },
+                            },
+                          }
+                        : prev
+                    )
+                  }
+                  value={user?.settings?.custom?.url ?? ""}
+                />
+                {(user?.settings?.custom?.url ?? "") !== "" &&
+                  !/^https:\/\/.+\..+/.test(user.settings.custom.url ?? "") && (
+                    <p role="alert" className={styles.fieldError}>
+                      Use um link https válido para salvar.
+                    </p>
+                  )}
+                {/^https:\/\/.+\..+/.test(user?.settings?.custom?.url ?? "") && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={user.settings.custom.url}
+                    alt="Prévia da foto personalizada"
+                    width={120}
+                    height={120}
+                    className={styles.preview}
+                  />
+                )}
+              </>
+            )}
           </section>
         )}
 
