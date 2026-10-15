@@ -246,6 +246,52 @@
   color: var(--light-text);
 }
 
+.leave {
+  margin-left: auto;
+  border: 1px solid #f3c2c4;
+  background: #fff;
+  color: #b4232a;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.leave:hover {
+  background: #fdf1f1;
+}
+
+.leaveBox {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.leaveYes {
+  border: none;
+  background: #b4232a;
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.leaveNo {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .back {
   display: none;
   border: 1px solid var(--border);

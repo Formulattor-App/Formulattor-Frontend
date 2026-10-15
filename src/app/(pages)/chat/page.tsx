@@ -56,6 +56,7 @@ function ChatInner() {
   const [showExplorar, setShowExplorar] = useState(false);
   const [publicos, setPublicos] = useState<GrupoPublico[]>([]);
   const [codigo, setCodigo] = useState("");
+  const [confirmSair, setConfirmSair] = useState(false);
   const [wsOk, setWsOk] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
@@ -120,6 +121,7 @@ function ChatInner() {
   useEffect(() => {
     if (selected === null) return;
     setMensagens([]);
+    setConfirmSair(false);
     loadHistory(selected);
     const t = setInterval(() => loadHistory(selected), 4000);
     return () => clearInterval(t);
@@ -429,6 +431,37 @@ function ChatInner() {
                     {!wsOk && " · conectando..."}
                   </small>
                 </div>
+                {atual.tipo === "grupo" && (
+                  confirmSair ? (
+                    <div className={styles.leaveBox}>
+                      <span>Sair mesmo?</span>
+                      <button
+                        className={styles.leaveYes}
+                        onClick={async () => {
+                          try {
+                            await api.delete(`/chat/${atual.id}/sair`);
+                            setSelected(null);
+                            setMensagens([]);
+                            setConfirmSair(false);
+                            loadConversas();
+                          } catch {
+                            setError("Não foi possível sair do grupo.");
+                            setConfirmSair(false);
+                          }
+                        }}
+                      >
+                        Sair
+                      </button>
+                      <button className={styles.leaveNo} onClick={() => setConfirmSair(false)}>
+                        Ficar
+                      </button>
+                    </div>
+                  ) : (
+                    <button className={styles.leave} onClick={() => setConfirmSair(true)}>
+                      Sair
+                    </button>
+                  )
+                )}
               </header>
               <div className={styles.msgs} ref={listRef}>
                 {loadingMsgs && mensagens.length === 0 && <p>Carregando mensagens...</p>}
