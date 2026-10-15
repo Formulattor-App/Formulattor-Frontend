@@ -127,10 +127,10 @@ export default function Home() {
             </button>
             <button
               className={styles.miniOptionsButton}
-              title="Aulas"
-              onClick={() => router.push("/aulas")}
+              title="Conversas"
+              onClick={() => router.push("/chat")}
             >
-              <Image src="/Icons/message-square-lines-alt-svgrepo-com.svg" width={24} height={24} alt="Aulas" />
+              <Image src="/Icons/message-square-lines-alt-svgrepo-com.svg" width={24} height={24} alt="Conversas" />
             </button>
             <button className={styles.miniOptionsButton} title="Ajustes" onClick={() => router.push("/aspectos")}>
               <Image src="/Icons/settings-svgrepo-com.svg" width={24} height={24} alt="Ajustes" />

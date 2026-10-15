@@ -39,6 +39,21 @@
   min-width: 0;
 }
 
+.headerAction {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+}
+
+.chatError {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #b4232a;
+  font-weight: 600;
+}
+
 .name {
   margin: 0;
   font-size: 1.5rem;
@@ -220,6 +235,9 @@
   font-weight: 700;
   padding: 0.55rem 1.3rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 .primary:hover:not(:disabled) {
