@@ -62,6 +62,79 @@
   padding: 1.75rem;
 }
 
+.article {
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.article h1 {
+  font-size: 1.7rem;
+  margin: 0 0 1rem;
+  letter-spacing: -0.02em;
+}
+
+.article h2 {
+  font-size: 1.25rem;
+  margin: 1.75rem 0 0.75rem;
+  padding: 0.7rem 1rem;
+  background: var(--secondary-color);
+  border-left: 4px solid var(--primary);
+  border-radius: 0 12px 12px 0;
+}
+
+.article h3 {
+  font-size: 1.08rem;
+  margin: 1.4rem 0 0.5rem;
+  color: var(--primary);
+}
+
+.article p {
+  margin: 0.7rem 0;
+}
+
+.article strong {
+  color: var(--plum);
+}
+
+.article ul {
+  margin: 0.7rem 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.article li::marker {
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.article thead {
+  background: var(--secondary-color);
+}
+
+.article th,
+.article td {
+  border: 1px solid var(--border);
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+}
+
+.article tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
 .lede {
   margin: 0;
   font-size: 1.15rem;

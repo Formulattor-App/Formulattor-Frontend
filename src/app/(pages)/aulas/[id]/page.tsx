@@ -6,6 +6,8 @@ import { api } from "../../../../lib/api";
 import AppShell from "../../../../components/AppShell";
 import Skeleton from "../../../../components/Skeleton";
 import Error from "../../../../components/InternalReport";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import styles from "./Style.module.css";
 
 type ClassDetail = {
@@ -14,6 +16,8 @@ type ClassDetail = {
   contexto?: string;
   conteudo_1?: string;
   conteudo_2?: string;
+  resumo?: string | null;
+  markdown?: string | null;
 };
 
 type Question = {
@@ -107,27 +111,35 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
         </header>
 
         <main className={styles.main}>
-          {thisClass?.contexto && (
-            <section className={styles.secMain} aria-label="Resumo da aula">
-              <p className={styles.lede}>{thisClass.contexto}</p>
-            </section>
-          )}
+          {thisClass?.markdown ? (
+            <article className={`${styles.secMain} ${styles.article}`} aria-label="Conteúdo da aula">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{thisClass.markdown}</ReactMarkdown>
+            </article>
+          ) : (
+            <>
+              {thisClass?.contexto && (
+                <section className={styles.secMain} aria-label="Resumo da aula">
+                  <p className={styles.lede}>{thisClass.contexto}</p>
+                </section>
+              )}
 
-          {(thisClass?.conteudo_1 || thisClass?.conteudo_2) && (
-            <div className={`${styles.secMain} ${styles.columns}`}>
-              {thisClass?.conteudo_1 && (
-                <section className={styles.contentSect} aria-label="Conteúdo parte 1">
-                  <h3>Parte 1</h3>
-                  <p>{thisClass.conteudo_1}</p>
-                </section>
+              {(thisClass?.conteudo_1 || thisClass?.conteudo_2) && (
+                <div className={`${styles.secMain} ${styles.columns}`}>
+                  {thisClass?.conteudo_1 && (
+                    <section className={styles.contentSect} aria-label="Conteúdo parte 1">
+                      <h3>Parte 1</h3>
+                      <p>{thisClass.conteudo_1}</p>
+                    </section>
+                  )}
+                  {thisClass?.conteudo_2 && (
+                    <section className={styles.contentSect} aria-label="Conteúdo parte 2">
+                      <h3>Parte 2</h3>
+                      <p>{thisClass.conteudo_2}</p>
+                    </section>
+                  )}
+                </div>
               )}
-              {thisClass?.conteudo_2 && (
-                <section className={styles.contentSect} aria-label="Conteúdo parte 2">
-                  <h3>Parte 2</h3>
-                  <p>{thisClass.conteudo_2}</p>
-                </section>
-              )}
-            </div>
+            </>
           )}
 
           <div className={styles.secMain} aria-label="Exercício">
