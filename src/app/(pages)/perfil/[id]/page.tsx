@@ -152,6 +152,8 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const [chating, setChating] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -226,6 +228,32 @@ export default function Perfil({ params }: { params: Promise<{ id: string }> }) 
             <h1 className={styles.name}>{profile.nome}</h1>
             {profile.email && <p className={styles.email}>{profile.email}</p>}
           </div>
+          {!profile.isSelf && (
+            <div className={styles.headerAction}>
+              <button
+                className={styles.primary}
+                disabled={chating}
+                onClick={async () => {                  if (chating) return;
+                  setChating(true);
+                  setChatError(null);
+                  try {
+                    const res = await api.post("/chat/direta", { usuario_id: profile.id });
+                    router.push(`/chat?c=${res.data?.conversa_id}`);
+                  } catch (e) {
+                    const err = e as { response?: { data?: { message?: string } | string } };
+                    const msg = typeof err?.response?.data === "string" ? err.response.data : err?.response?.data?.message;
+                    setChatError(msg || "Não foi possível iniciar a conversa.");
+                  } finally {
+                    setChating(false);
+                  }
+                }}
+                type="button"
+              >
+                {chating ? "Abrindo..." : (<><ChatIcon /> Conversar</>)}
+              </button>
+              {chatError && <p className={styles.chatError} role="alert">{chatError}</p>}
+            </div>
+          )}
         </section>
 
         {profile.private ? (
