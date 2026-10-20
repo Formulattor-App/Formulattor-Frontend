@@ -8,6 +8,7 @@ import styles from "./AppShell.module.css";
 const NAV = [
   { href: "/home", label: "Início" },
   { href: "/aulas", label: "Aulas" },
+  { href: "/exercicios", label: "Exercícios" },
   { href: "/cursos", label: "Cursos" },
   { href: "/amizades", label: "Amizades" },
   { href: "/matriculas", label: "Matrículas" },
@@ -18,6 +19,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   const logout = () => {
     try {
@@ -45,7 +49,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={pathname === item.href ? styles.activeLink : styles.navLink}
+                className={isActive(item.href) ? styles.activeLink : styles.navLink}
               >
                 {item.label}
               </Link>
@@ -77,7 +81,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className={pathname === item.href ? styles.activeLink : styles.navLink}
+                    className={isActive(item.href) ? styles.activeLink : styles.navLink}
                   >
                     {item.label}
                   </Link>

@@ -124,6 +124,21 @@
   min-width: 0;
 }
 
+@media (max-width: 64rem) {
+  .desktopNav {
+    gap: 0.65rem;
+  }
+
+  .navLink,
+  .activeLink {
+    font-size: 0.86rem;
+  }
+
+  .headerInner {
+    gap: 0.6rem;
+  }
+}
+
 @media (max-width: 48rem) {
   .desktopNav,
   .logoutBtn {

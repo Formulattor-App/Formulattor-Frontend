@@ -10,6 +10,7 @@ import Skeleton from "../../../components/Skeleton";
 import Error from "../../../components/InternalReport";
 import styles from "./Style.module.css";
 import Picture from "../../../components/ProfilePicture";
+import type { ExerciseSummary } from "../../../lib/exercises";
 
 type User = {
   id?: number;
@@ -25,6 +26,7 @@ export default function Home() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
+  const [exerciseSummary, setExerciseSummary] = useState<ExerciseSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
@@ -39,13 +41,15 @@ export default function Home() {
           router.push("/login");
           return;
         }
-        const [me, all] = await Promise.all([
+        const [me, all, resumo] = await Promise.all([
           api.get(`/user/${encodeURIComponent(email)}`),
           api.get("/users"),
+          api.get<ExerciseSummary>("/exercicios/resumo").catch(() => null),
         ]);
         if (!alive) return;
         setUser(me.data);
         setLeaderboard(Array.isArray(all.data) ? all.data : []);
+        setExerciseSummary(resumo?.data ?? null);
       } catch (e) {
         const err = e as { response?: { status?: number; data?: unknown } };
         if (!alive) return;
@@ -154,7 +158,7 @@ export default function Home() {
               </div>
             </div>
             <div className={styles["score-actions"]}>
-              <button className={styles["action-btn"]} onClick={() => router.push("/aulas")}>
+              <button className={styles["action-btn"]} onClick={() => router.push("/exercicios")}>
                 <Image src="/Icons/pen-square-svgrepo-com.svg" width={20} height={20} alt="" />
                 <span>Fazer exercícios</span>
               </button>
@@ -173,22 +177,30 @@ export default function Home() {
             <div className={styles["exercise-header"]}>
               <div className={styles["exercise-info"]}>
                 <Image src="/Icons/book-svgrepo-com.svg" width={40} height={40} alt="Exercícios" />
-                <p>{user?.pontuacao ?? 0}</p>
+                <div>
+                  <p>{exerciseSummary?.acertos ?? 0}</p>
+                  <span className={styles["exercise-info-label"]}>acertos</span>
+                </div>
               </div>
               <div className={styles["exercise-streak"]}>
                 <p>Exercícios feitos</p>
                 <div className={styles["streak-display"]}>
-                  <p>{user?.pontuacao ?? 0}</p>
+                  <p>{exerciseSummary?.respondidos ?? 0}</p>
                   <Image src="/Icons/fire-svgrepo-com.svg" width={36} height={36} alt="Ofensiva" />
                 </div>
               </div>
             </div>
-            <div className={styles["exercise-extra"]}>
-              <Image src="/Icons/puzzle-piece-svgrepo-com.svg" width={40} height={40} alt="Desafio" />
+            <Link href="/exercicios" className={styles["exercise-extra"]}>
+              <Image src="/Icons/puzzle-piece-svgrepo-com.svg" width={40} height={40} alt="" />
               <div className={styles["extra-text"]}>
-                <p className={styles["extra-textP"]}>Problema diário em breve por aqui.</p>
+                <p className={styles["extra-textP"]}>Continue praticando</p>
+                <p className={styles["extra-textSub"]}>
+                  {exerciseSummary
+                    ? `${exerciseSummary.aulasConcluidas} de ${exerciseSummary.totalAulas} aulas concluídas.`
+                    : "Responda às questões para acompanhar seu progresso."}
+                </p>
               </div>
-            </div>
+            </Link>
           </section>
 
           <section className={styles.mainSecs} aria-label="Leaderboard">
