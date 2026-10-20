@@ -1,13 +1,19 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "../../../../lib/api";
 import AppShell from "../../../../components/AppShell";
 import Skeleton from "../../../../components/Skeleton";
 import Error from "../../../../components/InternalReport";
+import ExercisePlayer from "../../../../components/ExercisePlayer";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import {
+  PONTOS_POR_ACERTO,
+  type ExerciseDetailResponse,
+} from "../../../../lib/exercises";
 import styles from "./Style.module.css";
 
 type ClassDetail = {
@@ -20,19 +26,12 @@ type ClassDetail = {
   markdown?: string | null;
 };
 
-type Question = {
-  Q?: { enunciado?: string };
-  A?: Array<{ resposta?: string; verdadeira?: boolean }>;
-};
-
 export default function Class({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const router = useRouter();
   const [thisClass, setThisClass] = useState<ClassDetail | null>(null);
-  const [question, setQuestion] = useState<Question | null>(null);
-  const [hasQuestions, setHasQuestions] = useState(false);
+  const [exercicios, setExercicios] = useState<ExerciseDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<{ code: number; message: string } | null>(null);
   const [retry, setRetry] = useState(0);
 
@@ -40,9 +39,20 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     let alive = true;
     const load = async () => {
       try {
-        const res = await api.get(`aulas/${encodeURIComponent(id)}`);
+        const [aulaRes, exerciciosRes] = await Promise.allSettled([
+          api.get(`aulas/${encodeURIComponent(id)}`),
+          api.get<ExerciseDetailResponse>(`exercicios/aula/${encodeURIComponent(id)}`),
+        ]);
+
+        if (aulaRes.status === "rejected") {
+          throw aulaRes.reason;
+        }
         if (!alive) return;
-        setThisClass(res.data);
+
+        setThisClass(aulaRes.value.data);
+        if (exerciciosRes.status === "fulfilled") {
+          setExercicios(exerciciosRes.value.data);
+        }
         // Registra a vista em segundo plano, sem travar a leitura.
         api.post(`aulas/${encodeURIComponent(id)}/vista`).catch(() => {});
       } catch (e) {
@@ -65,25 +75,6 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
     };
   }, [id, retry]);
 
-  const getQuestion = async () => {
-    try {
-      const res = await api.get(`aulas/${thisClass?.id ?? id}/perguntas`);
-      setQuestion(res.data);
-      setHasQuestions(true);
-      setFeedback(null);
-    } catch (e) {
-      const err = e as { response?: { status?: number; data?: unknown } };
-      setError({
-        code: err?.response?.status ?? 500,
-        message: "Não foi possível gerar a pergunta.",
-      });
-    }
-  };
-
-  const didIGetItRight = (isCorrect: boolean) => {
-    setFeedback(isCorrect ? "Acertou! Mandou bem." : "Ops, releia com atenção e tente de novo.");
-  };
-
   if (loading) return <Skeleton variant="detail" />;
   if (error)
     return (
@@ -100,11 +91,14 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
       </AppShell>
     );
 
+  const temExercicios =
+    exercicios?.aula.matriculado === true && exercicios.exercicios.length > 0;
+
   return (
     <AppShell>
       <div className={styles.body}>
         <header className={styles.header}>
-          <button className={styles.btn} onClick={() => router.push("/aulas")}>
+          <button className={styles.btn} onClick={() => router.push("/aulas")} type="button">
             ← Voltar
           </button>
           <p>Aula — {thisClass?.nome ?? id}</p>
@@ -142,33 +136,24 @@ export default function Class({ params }: { params: Promise<{ id: string }> }) {
             </>
           )}
 
-          <div className={styles.secMain} aria-label="Exercício">
-            <h3 className={styles.quizTitle}>Teste seu entendimento</h3>
-            {!hasQuestions && (
-              <button className={styles.btn} onClick={getQuestion}>
-                Gerar pergunta
-              </button>
-            )}
-
-            {question?.Q?.enunciado && <p className={styles.questP}>{question.Q.enunciado}</p>}
-
-            <div className={styles.answQuest}>
-              {question?.A?.map((alt, i) => (
-                <button key={i} className={styles.alt} onClick={() => didIGetItRight(!!alt.verdadeira)}>
-                  <span className={styles.altLetter} aria-hidden="true">
-                    {"ABCD"[i] ?? "•"}
-                  </span>
-                  <span>{alt.resposta}</span>
-                </button>
-              ))}
-            </div>
-
-            {feedback && (
-              <p role="status" className={feedback.startsWith("Acertou") ? styles.feedbackOk : styles.feedbackNo}>
-                {feedback}
-              </p>
-            )}
-          </div>
+          {temExercicios && (
+            <section className={styles.secMain} aria-label="Exercícios da aula">
+              <div className={styles.practiceHead}>
+                <div>
+                  <p className={styles.practiceEyebrow}>Pratique o que leu</p>
+                  <h3 className={styles.practiceTitle}>Exercícios desta aula</h3>
+                  <p className={styles.practiceSub}>
+                    {exercicios.exercicios.length} questões · +
+                    {exercicios.exercicios.length * PONTOS_POR_ACERTO} pontos
+                  </p>
+                </div>
+                <Link className={styles.practiceLink} href={`/exercicios/${thisClass?.id ?? id}`}>
+                  Tela cheia
+                </Link>
+              </div>
+              <ExercisePlayer exercises={exercicios.exercicios} mode="inline" />
+            </section>
+          )}
         </main>
       </div>
     </AppShell>

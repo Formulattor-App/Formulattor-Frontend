@@ -170,79 +170,50 @@
   overflow-wrap: break-word;
 }
 
-.quizTitle {
-  margin: 0 0 1rem;
-  font-size: 1.1rem;
-  font-weight: 800;
-}
-
-.questP {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.6;
-  margin: 0 0 1rem;
-}
-
-.answQuest {
+.practiceHead {
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-top: 0.5rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
 }
 
-.alt {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  background: #fff;
-  color: var(--text);
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  padding: 0.8rem 1rem;
-  font-size: 1rem;
-  text-align: left;
-  cursor: pointer;
-  transition: var(--transition);
-  width: 100%;
-}
-
-.alt:hover {
-  border-color: var(--primary);
-}
-
-.altLetter {
-  flex-shrink: 0;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 999px;
-  background: var(--secondary-color);
+.practiceEyebrow {
+  margin: 0;
   color: var(--primary);
+  font-size: 0.74rem;
   font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.practiceTitle {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.practiceSub {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
   font-size: 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.feedbackOk,
-.feedbackNo {
-  margin: 1rem 0 0;
-  padding: 0.8rem 1rem;
-  border-radius: 12px;
-  font-weight: 600;
+.practiceLink {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transition);
 }
 
-.feedbackOk {
-  background: #e9f9ef;
-  color: #157347;
-  border: 1px solid #bfe6cc;
-}
-
-.feedbackNo {
-  background: #fdf1f1;
-  color: #b4232a;
-  border: 1px solid #f3c2c4;
+.practiceLink:hover {
+  border-color: var(--primary);
+  background: var(--secondary-color);
 }
 
 @media (max-width: 48rem) {
@@ -260,5 +231,10 @@
 
   .header p {
     font-size: 1rem;
+  }
+
+  .practiceHead {
+    flex-direction: column;
+    gap: 0.5rem;
   }
 }
