@@ -286,6 +286,26 @@
     gap: 0.5rem;
 }
 
+.exercise-info > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.exercise-info p {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.exercise-info-label {
+    color: var(--light-text);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
 .exercise-streak {
     flex-direction: column;
     align-items: flex-end;
@@ -307,11 +327,31 @@
     padding: 1rem;
     background-color: var(--secondary-color);
     border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+.exercise-extra:hover {
+    background-color: #e8eefc;
+    transform: translateY(-1px);
+}
+
+.extra-text {
+    min-width: 0;
 }
 
 .extra-textP {
-    font-weight: 500;
+    margin: 0;
+    font-weight: 600;
     color: var(--text-color);
+}
+
+.extra-textSub {
+    margin: 0.15rem 0 0;
+    color: var(--light-text);
+    font-size: 0.82rem;
+    line-height: 1.4;
 }
 
 .leaderboard-header, .leaderboard-body {
